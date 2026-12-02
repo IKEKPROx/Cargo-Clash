@@ -36,6 +36,9 @@ namespace CargoClash
         /// <summary>The level this computer picked. If it hosts, the roster shares this with everyone.</summary>
         public int SelectedLevel { get; set; }
 
+        /// <summary>How long each half lasts, in minutes, as picked on the level select (1-5). The roster shares it too.</summary>
+        public int SelectedMinutes { get; set; } = 1;
+
         private NetworkManager net;
         private UnityTransport transport;
         private ISession session;
@@ -53,6 +56,8 @@ namespace CargoClash
             net.AddNetworkPrefab(config.directorPrefab);
             net.AddNetworkPrefab(config.rosterPrefab);
             foreach (CargoDefinition definition in config.cargo) net.AddNetworkPrefab(definition.prefab);
+            if (config.ruinCargo != null)
+                foreach (CargoDefinition definition in config.ruinCargo) net.AddNetworkPrefab(definition.prefab);
             if (config.plank != null && config.plank.prefab != null) net.AddNetworkPrefab(config.plank.prefab);
 
             net.OnServerStarted += HandleServerStarted;

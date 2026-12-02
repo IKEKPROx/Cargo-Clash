@@ -35,6 +35,11 @@ namespace CargoClash
         public Button levelBackButton;
         public LevelCard[] levelCards;
         public Text levelMessage;
+        [Tooltip("The half-length row on the level select: arrows each side of the minutes.")]
+        public Button minutesLessButton;
+        public Button minutesMoreButton;
+        public Text minutesValue;
+        public Text minutesHeading;
 
         [Header("Lobby")]
         public GameObject lobbyPanel;
@@ -105,6 +110,10 @@ namespace CargoClash
             GameSettings.LanguageChanged += ShowInLanguage;
             quitButton.onClick.AddListener(Application.Quit);
             levelBackButton.onClick.AddListener(() => page = Page.Menu);
+            if (minutesLessButton != null) minutesLessButton.onClick.AddListener(() => ChangeMinutes(-1));
+            if (minutesMoreButton != null) minutesMoreButton.onClick.AddListener(() => ChangeMinutes(1));
+            minutesChoice = 0;
+            ShowMinutes();
             for (int i = 0; i < levelCards.Length; i++)
             {
                 int index = i;
@@ -137,6 +146,7 @@ namespace CargoClash
         private void ShowInLanguage()
         {
             for (int i = 0; i < levelCards.Length; i++) levelCards[i].Show(i, config.Level(i));
+            ShowMinutes();
             if (page == Page.Crew) RefreshCrew();
         }
 
@@ -222,6 +232,27 @@ namespace CargoClash
             lobbyHint.text = !isHost ? GameText.LobbyWaitForHost : roster.CanStart ? GameText.LobbyAllReady : GameText.LobbyWaitForReady;
         }
 
+        // 0: each level as long as it was made for; 1-5: that many minutes a half, whichever level.
+        private int minutesChoice;
+        private bool minutesPicked => minutesChoice > 0;
+
+        /// <summary>The arrows step through LEVEL DEFAULT, 1 MINUTE ... 5 MINUTES. Picked once, it stays for every level.</summary>
+        private void ChangeMinutes(int step)
+        {
+            minutesChoice = Mathf.Clamp(minutesChoice + step, 0, GameConfig.MaxHalfMinutes);
+            if (minutesPicked) RoomService.Instance.SelectedMinutes = minutesChoice;
+            ShowMinutes();
+        }
+
+        private void ShowMinutes()
+        {
+            if (minutesValue == null) return;
+            minutesValue.text = minutesPicked ? GameText.Minutes(minutesChoice) : GameText.LevelDefaultLength;
+            if (minutesHeading != null) minutesHeading.text = GameText.HalfLength;
+            if (minutesLessButton != null) minutesLessButton.interactable = minutesChoice > 0;
+            if (minutesMoreButton != null) minutesMoreButton.interactable = minutesChoice < GameConfig.MaxHalfMinutes;
+        }
+
         private void ChooseLevelFor(Plan chosenPlan)
         {
             plan = chosenPlan;
@@ -240,6 +271,9 @@ namespace CargoClash
             }
 
             RoomService.Instance.SelectedLevel = index;
+            // Until someone picks a length, each level plays as long as it was made for.
+            if (!minutesPicked) RoomService.Instance.SelectedMinutes = config.Level(index).defaultMinutes;
+            ShowMinutes();
             // Practice goes through the crew page first, and its button starts the match.
             if (plan == Plan.Practice) OpenCrew(Page.Levels, true);
             else HandleCreate();

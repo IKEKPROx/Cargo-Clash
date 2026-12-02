@@ -21,18 +21,19 @@ public static partial class CargoClashBuilder
 
     /// <summary>
     /// Every level the game shows, in order: the tutorial, then the team's maps. A level with no scene is a locked card.
-    /// The ruin courtyard (ChenHaoyu311's branch codex/ruin-v10-layout, picture from there) and the highland are still
-    /// being made. To open one, make its scene in Assets/Game/Scenes and fill in its name here.
+    /// The Maya ruins come from ChenHaoyu311's branch codex/ruin-v10-layout (its scene is built by RuinCourtyard at run
+    /// time, its card is that branch's RuinCard.png). The highland is the team's 山地 V73 (CargoClashBuilder.Highland). To
+    /// open a level, make its scene in Assets/Game/Scenes and fill in its name here.
     /// </summary>
     private static LevelInfo[] BuildLevelList()
     {
         return new[]
         {
-            new LevelInfo { title = "TUTORIAL", scene = "Level01", picture = CardPicture("Card_Tutorial") },
-            new LevelInfo { title = "RIVER FLATS", scene = RiverSceneName, picture = CardPicture(RiverCardName) },
-            new LevelInfo { title = "AIRPORT", scene = AirportSceneName, picture = CardPicture(AirportCardName) },
-            new LevelInfo { title = "RUIN COURTYARD", picture = CardPicture("Card_Ruins") },
-            new LevelInfo { title = "HIGHLAND", picture = CardPicture("Card_Highland") },
+            new LevelInfo { title = "TUTORIAL", scene = "Level01", picture = CardPicture("Card_Tutorial"), defaultMinutes = 1 },
+            new LevelInfo { title = "RIVER FLATS", scene = RiverSceneName, picture = CardPicture(RiverCardName), defaultMinutes = 3 },
+            new LevelInfo { title = "AIRPORT", scene = AirportSceneName, picture = CardPicture(AirportCardName), defaultMinutes = 1 },
+            new LevelInfo { title = "MAYA RUINS", scene = RuinCourtyard.SceneName, picture = CardPicture("Card_Ruins"), defaultMinutes = 2 },
+            new LevelInfo { title = "HIGHLAND", scene = HighlandSceneName, picture = CardPicture(HighlandCardName), defaultMinutes = 1 },
         };
     }
 
@@ -1054,7 +1055,13 @@ public static partial class CargoClashBuilder
         Shadow messageShadow = flow.levelMessage.gameObject.AddComponent<Shadow>();
         messageShadow.effectColor = LiveryRim;
         messageShadow.effectDistance = new Vector2(0f, -3f);
-        Rect(flow.levelMessage.gameObject, panel, AnchorBottom, new Vector2(0f, 94f), new Vector2(1400f, 50f));
+        Rect(flow.levelMessage.gameObject, panel, AnchorBottom, new Vector2(0f, 46f), new Vector2(1400f, 50f));
+
+        // How long each half lasts: a cream row like the crew page's hat and glasses, under the cards.
+        LiverySelector(panel, "HalfLength", GameText.HalfLength, new Vector2(0f, -432f), 0.32f,
+            out flow.minutesLessButton, out flow.minutesMoreButton, out flow.minutesValue);
+        flow.minutesHeading = flow.minutesValue.transform.parent.Find("Heading").GetComponent<Text>();
+        flow.minutesValue.text = GameText.Minutes(1);
     }
 
     /// <summary>

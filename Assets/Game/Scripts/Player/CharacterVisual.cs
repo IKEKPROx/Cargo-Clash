@@ -60,6 +60,8 @@ namespace CargoClash
         private PlayerAvatar avatar;
         private GameConfig config;
         private CrewModel look;
+        /// <summary>The dressed crew model now showing, for props held in its hands.</summary>
+        internal CrewModel Look => look;
         private Animator animator;
         private CrewModel dressedModel;
         private CrewLook dressedLook;
@@ -430,6 +432,116 @@ namespace CargoClash
             UpdatePivot();
             UpdateGear();
             UpdateFace();
+            HangFromZipline();
+        }
+
+        // Left upper arm, forearm, hand, then the same on the right, of the look they were found on.
+        private Transform[] hangArms;
+        private CrewModel hangArmsOf;
+        private float hangLift;
+        private Vector3 pivotHome;
+        private bool pivotHomeKnown;
+
+        /// <summary>
+        /// Riding the highland's zipline: each hand on one of the trolley's two wooden grips (left hand, left grip), over
+        /// whatever the clip has the arms doing; the legs keep the idle or run below. Done after the animator, on the arm
+        /// bones themselves: each arm reaches from its shoulder to its grip, the elbow out to the side, the wrist straight.
+        /// The trolley hangs at the same height for everyone, so a body whose arms don't reach the grips hangs that much
+        /// higher (the model only; the player stays where the rules have them), going up and coming down in a moment.
+        /// </summary>
+        private void HangFromZipline()
+        {
+            bool riding = avatar.IsOnZipline && look != null;
+            if (!riding && hangLift == 0f) return;
+            if (!pivotHomeKnown)
+            {
+                pivotHome = pivot.localPosition;
+                pivotHomeKnown = true;
+            }
+            Vector3 up = Vector3.up;
+            Vector3 leftGrip = default, rightGrip = default;
+            HighlandFacility site = HighlandFacility.Instance;
+            bool gripping = riding && FindHangArms() && site != null && site.ZiplineGripsFor(avatar, out leftGrip, out rightGrip);
+
+            // How much higher the body has to hang for both hands to reach with the arms nearly straight. The bones still
+            // hang from last frame's raised pivot, so take that off first.
+            float wanted = 0f;
+            if (gripping)
+                for (int side = 0; side < 2; side++)
+                {
+                    Transform upper = hangArms[side * 3], lower = hangArms[side * 3 + 1], hand = hangArms[side * 3 + 2];
+                    Vector3 shoulder = upper.position - up * hangLift;
+                    float reach = 0.97f * (Vector3.Distance(upper.position, lower.position) + Vector3.Distance(lower.position, hand.position));
+                    Vector3 to = WristFor(side == 0 ? leftGrip : rightGrip, shoulder, hand) - shoulder;
+                    float across = new Vector2(to.x, to.z).magnitude;
+                    wanted = Mathf.Max(wanted, across < reach ? to.y - Mathf.Sqrt(reach * reach - across * across) : to.y);
+                }
+            hangLift = Mathf.MoveTowards(hangLift, Mathf.Clamp(wanted, 0f, 1f), 2.5f * Time.deltaTime);
+            pivot.localPosition = pivotHome + (pivot.parent != null ? pivot.parent.InverseTransformVector(up * hangLift) : up * hangLift);
+            if (!gripping) return;
+
+            Vector3 right = Vector3.ProjectOnPlane(avatar.transform.right, up).normalized;
+            Vector3 back = -Vector3.ProjectOnPlane(avatar.transform.forward, up).normalized;
+            for (int side = 0; side < 2; side++)
+            {
+                Transform upper = hangArms[side * 3], lower = hangArms[side * 3 + 1], hand = hangArms[side * 3 + 2];
+                Vector3 shoulder = upper.position;
+                float a = Vector3.Distance(shoulder, lower.position);
+                float b = Vector3.Distance(lower.position, hand.position);
+                Vector3 to = WristFor(side == 0 ? leftGrip : rightGrip, shoulder, hand) - shoulder;
+                float d = Mathf.Clamp(to.magnitude, Mathf.Abs(a - b) + 0.001f, (a + b) * 0.999f);
+                Vector3 along = to.normalized;
+                Vector3 wrist = shoulder + along * d;
+                // Hanging from a bar, the elbows go out to the sides and a little back.
+                Vector3 bend = Vector3.ProjectOnPlane((side == 0 ? -right : right) + back * 0.35f, along).normalized;
+                float toElbow = (a * a - b * b + d * d) / (2f * d);
+                Vector3 elbow = shoulder + along * toElbow + bend * Mathf.Sqrt(Mathf.Max(a * a - toElbow * toElbow, 0f));
+                AimBone(upper, lower.position - shoulder, elbow - shoulder);
+                AimBone(lower, hand.position - lower.position, wrist - lower.position);
+                Transform knuckles = FarthestChild(hand);
+                if (knuckles != null) AimBone(hand, knuckles.position - hand.position, wrist - lower.position);
+            }
+
+            // The grip sits in the palm, a little past the wrist (where the hand bone starts) along the arm.
+            static Vector3 WristFor(Vector3 grip, Vector3 shoulder, Transform hand)
+            {
+                Transform knuckles = FarthestChild(hand);
+                float palm = knuckles != null ? 0.75f * Vector3.Distance(hand.position, knuckles.position) : 0.07f;
+                return grip - (grip - shoulder).normalized * palm;
+            }
+
+            static Transform FarthestChild(Transform bone)
+            {
+                Transform farthest = null;
+                float best = 0f;
+                foreach (Transform child in bone)
+                {
+                    float distance = (child.position - bone.position).sqrMagnitude;
+                    if (distance > best) { best = distance; farthest = child; }
+                }
+                return farthest;
+            }
+
+            static void AimBone(Transform bone, Vector3 currentAlong, Vector3 wanted)
+            {
+                if (currentAlong.sqrMagnitude < 1e-6f || wanted.sqrMagnitude < 1e-6f) return;
+                bone.rotation = Quaternion.FromToRotation(currentAlong, wanted) * bone.rotation;
+            }
+        }
+
+        private bool FindHangArms()
+        {
+            if (hangArmsOf == look && hangArms != null) return hangArms.Length == 6;
+            hangArmsOf = look;
+            Transform[] bones = look.GetComponentsInChildren<Transform>(true);
+            Transform Bone(string name) => System.Array.Find(bones, b => b.name == name);
+            hangArms = new[]
+            {
+                Bone("LeftUpperArm"), Bone("LeftLowerArm"), look.handLeft != null ? look.handLeft : Bone("LeftHand"),
+                Bone("RightUpperArm"), Bone("RightLowerArm"), look.handRight != null ? look.handRight : Bone("RightHand"),
+            };
+            if (System.Array.Exists(hangArms, b => b == null)) hangArms = new Transform[0];
+            return hangArms.Length == 6;
         }
 
         /// <summary>In first person your own body would be in the way, but it still casts its shadow.</summary>
@@ -492,7 +604,7 @@ namespace CargoClash
             look.Wear(WearsPorter);
 
             // Both hands are busy with the cargo during an inspect, the crate's too.
-            bool toolOut = inspectState == 0 && ToolOut(avatar.CarriedCargo, avatar.IsKnockedDown);
+            bool toolOut = inspectState == 0 && !avatar.IsOnZipline && ToolOut(avatar.CarriedCargo, avatar.IsKnockedDown);
             bool interrupter = avatar.Side == Side.Interrupter;
             if (look.hammer.activeSelf != (toolOut && interrupter)) look.hammer.SetActive(toolOut && interrupter);
             if (look.vacuum.activeSelf != (toolOut && !interrupter)) look.vacuum.SetActive(toolOut && !interrupter);

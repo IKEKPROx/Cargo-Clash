@@ -2094,16 +2094,19 @@ public static partial class CargoClashBuilder
         Fill(dim.rectTransform);
         dim.raycastTarget = true;
 
-        RectTransform inside = LiveryCard(panel, "Card", AnchorCentre, Vector2.zero, new Vector2(820f, 640f), 0f, 26f);
+        RectTransform inside = LiveryCard(panel, "Card", AnchorCentre, Vector2.zero, new Vector2(820f, 740f), 0f, 26f);
         Text heading = UiText(inside, "Heading", GameText.Paused, 76, LiveryRim);
         Rect(heading.gameObject, inside, AnchorTop, new Vector2(0f, -68f), new Vector2(760f, 90f));
 
-        hud.pauseResumeButton = LiveryTextButton(inside, "Resume", GameText.KeepPlaying, AnchorCentre, new Vector2(0f, 102f), new Vector2(560f, 104f),
+        hud.pauseResumeButton = LiveryTextButton(inside, "Resume", GameText.KeepPlaying, AnchorCentre, new Vector2(0f, 150f), new Vector2(560f, 104f),
             LiveryOrange, 42, 0.05f, out _);
-        hud.pauseSettingsButton = LiveryTextButton(inside, "Settings", GameText.Settings, AnchorCentre, new Vector2(0f, -16f), new Vector2(560f, 92f),
-            LiveryNavy, 38, 0.08f, out _);
-        hud.pauseLeaveButton = LiveryTextButton(inside, "LeaveMatch", GameText.LeaveMatch, AnchorCentre, new Vector2(0f, -128f), new Vector2(560f, 92f),
-            LiveryNavy, 38, 0.1f, out _);
+        // The host's: Collectors and Interrupters change places at once (hidden on everyone else's card).
+        hud.pauseSwapButton = LiveryTextButton(inside, "SwapSides", GameText.SwapSides, AnchorCentre, new Vector2(0f, 32f), new Vector2(560f, 92f),
+            LiveryNavy, 38, 0.07f, out _);
+        hud.pauseSettingsButton = LiveryTextButton(inside, "Settings", GameText.Settings, AnchorCentre, new Vector2(0f, -80f), new Vector2(560f, 92f),
+            LiveryNavy, 38, 0.09f, out _);
+        hud.pauseLeaveButton = LiveryTextButton(inside, "LeaveMatch", GameText.LeaveMatch, AnchorCentre, new Vector2(0f, -192f), new Vector2(560f, 92f),
+            LiveryNavy, 38, 0.11f, out _);
         Text hint = UiText(inside, "Hint", GameText.ViewHint, 26, UiHint);
         Rect(hint.gameObject, inside, AnchorBottom, new Vector2(0f, 52f), new Vector2(780f, 36f));
         hint.horizontalOverflow = HorizontalWrapMode.Wrap;

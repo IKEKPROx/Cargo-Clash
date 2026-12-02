@@ -3,7 +3,8 @@ using UnityEngine;
 
 namespace CargoClash
 {
-    public enum AirportUse : byte { None, Door, LadderUp, LadderDown, DuctDown }
+    /// <summary>What someone uses on a level: the airport's door, ladder and duct, the highland's ladder and zipline.</summary>
+    public enum AirportUse : byte { None, Door, LadderUp, LadderDown, DuctDown, ZiplineDown }
 
     /// <summary>
     /// The airport's freight area (the team's Map3 de_airport, refined by Astra): the scene's half of the level. B03 is the
@@ -16,7 +17,7 @@ namespace CargoClash
     /// (the door, the warehouse queue) are in <see cref="AirportMatch"/>, on the host. People's own computers move them
     /// along the ladder and the duct (PlayerAvatar), like all their movement.
     /// </summary>
-    public sealed class AirportFacility : MonoBehaviour
+    public sealed class AirportFacility : MonoBehaviour, ITraversalSite
     {
         public static AirportFacility Instance { get; private set; }
 
@@ -307,6 +308,8 @@ namespace CargoClash
         }
 
         public void ResetTraversal() => ductBusyUntil = 0.0;
+
+        public bool IsOneWayDrop(AirportUse use) => use == AirportUse.DuctDown;
 
         // ---- The belt, the floors and falling ----
 

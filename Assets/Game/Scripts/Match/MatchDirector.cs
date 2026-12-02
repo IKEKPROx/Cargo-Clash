@@ -64,8 +64,15 @@ namespace CargoClash
         private readonly StringBuilder csv = new StringBuilder();
         private GameConfig config;
         private LevelLayout layout;
+        public readonly NetworkVariable<ulong> RuinBits = new NetworkVariable<ulong>();
+        internal NetworkList<RuinPatch> RuinPatches;
         private int halfDestroyed;
         private int halfLost;
+
+        private void Awake()
+        {
+            RuinPatches = new NetworkList<RuinPatch>();
+        }
         private int halfTotal;
         private double halfStartedAt;
 
@@ -110,12 +117,16 @@ namespace CargoClash
             for (int half = 1; half <= 2; half++)
             {
                 Half.Value = half;
-                CollectorTeam.Value = half == 1 ? Team.Orange : Team.Blue;
+                // Each half starts with the other team collecting than the last one ended with, so a swap the host made
+                // during a half carries on into the next.
+                CollectorTeam.Value = half == 1 ? Team.Orange : CollectorTeam.Value.Other();
+                SwapsThisHalf.Value = 0;
                 ResetField();
                 yield return RunPhase(MatchPhase.HalfIntro, config.halfIntroSeconds);
                 halfStartedAt = Now;
                 AirportMatch airport = AirportMatch.Instance;
-                if (airport != null) airport.ServerStartHalf(Now, config.EffectiveHalfSeconds);
+                // The warehouse keeps its own pace (the length the level was made for); a longer half gets more on the end.
+                if (airport != null) airport.ServerStartHalf(Now, config.EffectiveHalfSeconds / config.LengthFactor);
                 HelicopterArrivesAt.Value = Now + config.EffectiveHalfSeconds + config.helicopterArrivalDelay;
                 yield return RunPhase(MatchPhase.Playing, config.EffectiveHalfSeconds);
                 foreach (PlayerAvatar avatar in PlayerAvatar.All) avatar.ServerStopActions();
@@ -136,7 +147,11 @@ namespace CargoClash
             PhaseEndsAt.Value = Now + seconds;
             while (Now < PhaseEndsAt.Value)
             {
-                if (phase == MatchPhase.Playing) DispatchFromWarehouse();
+                if (phase == MatchPhase.Playing)
+                {
+                    DispatchFromWarehouse();
+                    RefillField();
+                }
                 // A half has nothing left to play once every piece of cargo is saved or smashed.
                 if (phase == MatchPhase.Playing && AllCargoResolved())
                 {
@@ -149,9 +164,10 @@ namespace CargoClash
 
         private bool AllCargoResolved()
         {
-            // The airport's warehouse still has cases to send out.
+            // The airport's warehouse still has cases to send out, or more is on its way for a longer half.
             AirportMatch airport = AirportMatch.Instance;
             if (airport != null && airport.HasPending) return false;
+            if (refills.Count > 0) return false;
             foreach (CargoItem cargo in CargoItem.All)
             {
                 if (cargo.IsPlank) continue;
@@ -196,6 +212,8 @@ namespace CargoClash
                 if (cargo.IsSpawned) cargo.NetworkObject.Despawn(true);
             }
             layout.ResetBed();
+            RuinCourtyard ruins = RuinCourtyard.Instance;
+            ruins?.ServerReset();
 
             int players = SessionRoster.Instance.Entries.Count;
             int thirds = players >= 5 ? 3 : players >= 3 ? 2 : 1;
@@ -204,7 +222,8 @@ namespace CargoClash
             halfDestroyed = 0;
             halfLost = 0;
             halfTotal = 0;
-            if (layout.PlacesEachKind) SpawnEachKind(thirds);
+            if (ruins != null) SpawnRuins();
+            else if (layout.PlacesEachKind) SpawnEachKind(thirds);
             else SpawnBySize(thirds);
 
             // The river level's planks and catcher start over too, and the airport's door and warehouse.
@@ -212,6 +231,16 @@ namespace CargoClash
             if (river != null) river.ServerResetHalf();
             AirportMatch airport = AirportMatch.Instance;
             if (airport != null) airport.ServerResetHalf(thirds);
+            // Longer halves than the level was made for: more cargo, as the field empties (RefillField).
+            refills.Clear();
+            int laidOut = halfTotal + (airport != null ? airport.PendingValue : 0);
+            refillBudget = Mathf.RoundToInt(laidOut * (config.LengthFactor - 1f));
+            if (refillBudget > 0) AutoPilot.Log($"REFILL budget={refillBudget} factor={config.LengthFactor:0.00} laidOut={laidOut}");
+
+            // The highland's bridge hangs again, the gravel road is whole and the zipline is free.
+            HighlandMatch highland = HighlandMatch.Instance;
+            if (highland != null) highland.ServerResetHalf();
+            else if (HighlandFacility.Instance != null) HighlandFacility.Instance.ResetTraversal();
 
             int orangeIndex = 0;
             int blueIndex = 0;
@@ -220,6 +249,27 @@ namespace CargoClash
                 int index = avatar.Team == Team.Orange ? orangeIndex++ : blueIndex++;
                 Transform spot = SpawnFor(avatar.Team, index, CollectorTeam.Value);
                 avatar.ServerResetForHalf(spot.position, spot.rotation);
+            }
+        }
+
+        private void SpawnRuins()
+        {
+            // Kinds of one size share the authored slots. Tobacco/cash alternate across eight 10-value spots.
+            foreach (CargoSize size in new[] { CargoSize.Small, CargoSize.Medium, CargoSize.Large })
+            {
+                CargoDefinition[] kinds = System.Array.FindAll(config.ruinCargo, definition => definition.size == size);
+                Transform[] spots = layout.SpotsFor(size);
+                if (kinds.Length == 0 || spots == null) continue;
+                for (int i = 0; i < spots.Length; i++)
+                {
+                    CargoDefinition definition = kinds[i % kinds.Length];
+                    Transform spot = spots[i];
+                    Vector3 position = CargoItem.RuinSpawnPosition(definition, spot);
+                    GameObject instance = Instantiate(definition.prefab, position, spot.rotation);
+                    instance.GetComponent<CargoItem>().SetRuinResetPoint(position, spot.rotation);
+                    instance.GetComponent<NetworkObject>().Spawn(true);
+                    halfTotal += definition.value;
+                }
             }
         }
 
@@ -254,6 +304,72 @@ namespace CargoClash
             AutoPilot.Log($"AIRPORT_DISPATCH half={Half.Value} {definition.kind} pending={airport.Pending} left={SecondsLeft:0.0}");
         }
 
+        // ---- More cargo for longer halves ----
+
+        private readonly List<(CargoDefinition definition, double due, double giveUpAt)> refills = new List<(CargoDefinition, double, double)>();
+        private int refillBudget;
+
+        /// <summary>
+        /// A piece was saved, smashed or lost: if this half is longer than the level was made for and there's still some of
+        /// the extra to give, the same kind turns up again a few seconds later (host).
+        /// </summary>
+        private void ScheduleRefill(CargoDefinition definition)
+        {
+            if (!IsServer || definition == null || Phase.Value != MatchPhase.Playing) return;
+            // Only what the rest of the extra still covers, and nothing that would turn up after the whistle.
+            if (refillBudget < definition.value || Now + config.refillDelay > PhaseEndsAt.Value - 3.0) return;
+            refillBudget -= definition.value;
+            refills.Add((definition, Now + config.refillDelay, Now + config.refillDelay + 15.0));
+        }
+
+        private void RefillField()
+        {
+            for (int i = refills.Count - 1; i >= 0; i--)
+            {
+                if (Now < refills[i].due) continue;
+                // Every spot of its kind stayed taken for a while: it doesn't come.
+                if (TrySpawnRefill(refills[i].definition) || Now > refills[i].giveUpAt) refills.RemoveAt(i);
+                else refills[i] = (refills[i].definition, Now + 1.0, refills[i].giveUpAt);
+            }
+        }
+
+        /// <summary>One more piece of this kind on a spot of its own with nothing and nobody near it; the airport's go to its warehouse.</summary>
+        private bool TrySpawnRefill(CargoDefinition definition)
+        {
+            AirportMatch airport = AirportMatch.Instance;
+            if (airport != null)
+            {
+                airport.ServerQueueMore(definition);
+                return true;
+            }
+            Transform[] spots = layout.PlacesEachKind ? layout.SpotsFor(definition.kind) : layout.SpotsFor(definition.size);
+            if (spots == null || spots.Length == 0) return true;
+            RuinCourtyard ruins = RuinCourtyard.Instance;
+            int start = UnityEngine.Random.Range(0, spots.Length);
+            for (int k = 0; k < spots.Length; k++)
+            {
+                Transform spot = spots[(start + k) % spots.Length];
+                if (!SpotIsFree(spot.position)) continue;
+                Vector3 position = ruins != null ? CargoItem.RuinSpawnPosition(definition, spot) : spot.position;
+                GameObject instance = Instantiate(definition.prefab, position, spot.rotation);
+                if (ruins != null) instance.GetComponent<CargoItem>().SetRuinResetPoint(position, spot.rotation);
+                instance.GetComponent<NetworkObject>().Spawn(true);
+                halfTotal += definition.value;
+                AutoPilot.Log($"REFILL {definition.kind} at={spot.name} left={refillBudget} in={SecondsLeft:0.0}");
+                return true;
+            }
+            return false;
+        }
+
+        private static bool SpotIsFree(Vector3 position)
+        {
+            foreach (CargoItem cargo in CargoItem.All)
+                if (!cargo.IsResolved && (cargo.transform.position - position).sqrMagnitude < 1.6f * 1.6f) return false;
+            foreach (PlayerAvatar avatar in PlayerAvatar.All)
+                if ((avatar.transform.position - position).sqrMagnitude < 2.5f * 2.5f) return false;
+            return true;
+        }
+
         private void SpawnBySize(int thirds)
         {
             // Kinds of the same size share its spots: taken in turn, spread evenly over them.
@@ -285,6 +401,7 @@ namespace CargoClash
 
         public void ServerOnRescued(CargoItem cargo, List<PlayerAvatar> carriers)
         {
+            ScheduleRefill(cargo.Definition);
             int value = cargo.Definition.value;
             AutoPilot.Log($"RESCUED {cargo.Definition.size} carriers={string.Join("+", carriers.ConvertAll(c => c.DisplayName))}");
             AddScore(TeamOn(Side.Collector), value);
@@ -299,6 +416,7 @@ namespace CargoClash
 
         public void ServerOnDestroyed(CargoItem cargo, List<PlayerAvatar> smashers)
         {
+            ScheduleRefill(cargo.Definition);
             int value = cargo.Definition.value;
             Vector3 at = cargo.transform.position;
             AutoPilot.Log($"DESTROYED {cargo.Definition.kind} at=({at.x:0},{at.y:0},{at.z:0}) left={SecondsLeft:0}");
@@ -316,6 +434,7 @@ namespace CargoClash
         public void ServerOnLost(CargoItem cargo)
         {
             if (cargo.IsPlank) return;
+            ScheduleRefill(cargo.Definition);
             int value = cargo.Definition.value;
             halfLost += value;
             AutoPilot.Log($"LOST {cargo.Definition.kind} value={value} at={cargo.transform.position}");
@@ -429,6 +548,46 @@ namespace CargoClash
             {
                 Debug.LogWarning($"Could not write the playtest log: {exception.Message}");
             }
+        }
+
+        // ---- Swapping sides in the middle of a half ----
+
+        /// <summary>
+        /// The host (the room's owner, or you in practice) swaps the teams' jobs straight away: Collectors become
+        /// Interrupters and the other way round. The clock keeps running and the cargo stays where it is; whatever anyone
+        /// was carrying drops, their tools change, and everyone hears it.
+        /// </summary>
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+        public void RequestSwapSidesRpc(RpcParams rpcParams = default)
+        {
+            // Only the host's own computer may call it (the pause card shows the button only there).
+            if (rpcParams.Receive.SenderClientId != NetworkManager.ServerClientId) return;
+            ServerSwapSides();
+        }
+
+        public void ServerSwapSides()
+        {
+            if (!IsServer || Phase.Value != MatchPhase.Playing || Now < nextSwapAllowedAt) return;
+            nextSwapAllowedAt = Now + config.sideSwapCooldown;
+            CollectorTeam.Value = CollectorTeam.Value.Other();
+            SwapsThisHalf.Value++;
+            foreach (PlayerAvatar avatar in PlayerAvatar.All) avatar.ServerStopActions();
+            AutoPilot.Log($"SWAP collectors={CollectorTeam.Value} left={SecondsLeft:0.0}");
+            SidesSwappedRpc(CollectorTeam.Value);
+        }
+
+        private double nextSwapAllowedAt;
+
+        /// <summary>How many times the host has swapped sides during this half (the match log; the intro card's note).</summary>
+        public readonly NetworkVariable<int> SwapsThisHalf = new NetworkVariable<int>();
+
+        [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
+        private void SidesSwappedRpc(Team collectors)
+        {
+            foreach (PlayerAvatar avatar in PlayerAvatar.All) avatar.StopInspectingForSwap();
+            MatchHud hud = MatchHud.Instance;
+            if (hud != null) hud.ShowSidesSwapped(collectors);
+            GameAudio.Play("clunk");
         }
 
         // ---- Everyone ----

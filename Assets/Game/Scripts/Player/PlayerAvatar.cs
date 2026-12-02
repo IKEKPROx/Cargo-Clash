@@ -104,6 +104,20 @@ namespace CargoClash
         public CharacterVisual Visual { get; private set; }
 
         /// <summary>Where the owner is looking. Only meaningful on the owner's computer.</summary>
+        public readonly NetworkVariable<bool> HasRuinVine = new NetworkVariable<bool>();
+        public readonly NetworkVariable<double> RuinBoostReadyUntil = new NetworkVariable<double>();
+        public readonly NetworkVariable<bool> RuinClimbing = new NetworkVariable<bool>();
+        private int ruinSwingWall = -1;
+        private Vector3 ruinSwingAim;
+        private Vector3 ruinSuckAim;
+        private double ruinSwingAimReceived, ruinSuckAimReceived;
+        private float nextRuinAimAt;
+        private double nextRuinUseAt;
+        private float ruinOwnerTraverseEnds;
+        private float ruinPitGraceUntil;
+        private Vector3 ruinTraverseStart, ruinTraverseEnd;
+        private float ruinTraverseDuration;
+
         public float LookYaw { get; private set; }
 
         /// <summary>Degrees above (negative) or below (positive) level. Only meaningful on the owner's computer.</summary>
@@ -129,9 +143,21 @@ namespace CargoClash
 
         /// <summary>On the airport's ladder or sliding down its duct. Only meaningful on the owner's computer.</summary>
         public bool IsTravellingAirport => airportRoute != null;
+        /// <summary>Hanging from the highland's zipline right now (every computer: the owner moves along it, the others see that).</summary>
+        public bool IsOnZipline => ZiplineRiding.Value;
+        public readonly NetworkVariable<bool> ZiplineRiding = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
         public Vector3 EyePosition => transform.position + Vector3.up * config.eyeHeight;
         public Vector3 LookDirection => Quaternion.Euler(LookPitch, LookYaw, 0f) * Vector3.forward;
+
+        internal Bounds BodyBoundsAt(Vector3 feet)
+        {
+            Vector3 scale = transform.lossyScale;
+            float radius = controller.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
+            float height = Mathf.Max(controller.height * Mathf.Abs(scale.y), radius * 2f);
+            return new Bounds(feet + transform.TransformVector(controller.center),
+                              new Vector3(radius * 2f, height, radius * 2f));
+        }
 
         /// <summary>Remaining ram cooldown from 1 (just used) to 0 (ready), for the local HUD.</summary>
         public float RamCooldown01
@@ -277,6 +303,11 @@ namespace CargoClash
         {
             if (input == null) return;
             input.Tick();
+            if (RuinClimbing.Value || ruinOwnerTraverseEnds > 0f)
+            {
+                TickRuinTraverse();
+                return;
+            }
 
             MatchDirector director = MatchDirector.Instance;
             // On the airport's ladder or in its duct, the route carries you and your hands are busy.
@@ -301,11 +332,12 @@ namespace CargoClash
                 : new Vector3(rawMove.x, 0f, rawMove.y);
             bool coCarrying = carried != null && carried.Definition.requiredCarriers > 1;
 
-            // Walking into the foot or the top of the airport's ladder, or into its duct, starts the climb or the slide.
-            // Once asked, it waits until you stop heading in, so arriving at the top doesn't send you straight back down.
-            AirportFacility airport = AirportFacility.Instance;
-            AirportUse traversal = canAct && airport != null && !coCarrying && !IsInspecting && approachStart < 0f
-                ? airport.FindTraversal(transform.position, wish) : AirportUse.None;
+            // Walking into the foot or the top of a ladder (airport, highland), into the airport's duct or onto the
+            // highland's zipline starts the climb or the slide. Once asked, it waits until you stop heading in, so
+            // arriving at the top doesn't send you straight back down.
+            ITraversalSite site = TraversalSites.Current;
+            AirportUse traversal = canAct && site != null && !coCarrying && !IsInspecting && approachStart < 0f
+                ? site.FindTraversal(transform.position, wish) : AirportUse.None;
             if (traversal == AirportUse.None) airportTravelLatched = false;
             else if (!airportTravelLatched && Time.time >= nextAirportTravelAskAt)
             {
@@ -317,8 +349,8 @@ namespace CargoClash
 
             if (coCarrying) TickCoCarry(carried, testCoCarry ?? new Vector2(wish.x, wish.z));
             else if (approachStart >= 0f) TickApproach();
-            // Waiting your turn at the duct's mouth, you don't walk on into it.
-            else TickRunning(carried, traversal == AirportUse.DuctDown ? Vector3.zero : wish, deltaTime);
+            // Waiting your turn at the duct's or the zipline's mouth, you don't walk on into it.
+            else TickRunning(carried, traversal != AirportUse.None && site.IsOneWayDrop(traversal) ? Vector3.zero : wish, deltaTime);
 
             UpdateAim();
             if (canAct && input.RamPressed) TryRam(carried, wish, director);
@@ -328,7 +360,17 @@ namespace CargoClash
                 // iron door, E works the door, even with cargo in hand.
                 if (AimedAirportUse == AirportUse.Door) UseAirportRpc(AirportUse.Door);
                 else if (carried != null) InteractRpc(NetIds.None);
-                else if (AimedGrab != null) InteractRpc(AimedGrab.NetworkObjectId);
+                else
+                {
+                    RuinCourtyard ruins = RuinCourtyard.Instance;
+                    if (!input.LooksAround && AimedGrab != null) InteractRpc(AimedGrab.NetworkObjectId);
+                    else
+                    {
+                        int action = ruins != null ? ruins.FindUse(this, LookDirection, AimedGrab == null) : 0;
+                        if (action != 0) UseRuinRpc(action, LookDirection);
+                        else if (AimedGrab != null) InteractRpc(AimedGrab.NetworkObjectId);
+                    }
+                }
             }
 
             UpdateTools(canAct, carried, wish, deltaTime);
@@ -430,6 +472,12 @@ namespace CargoClash
             if (stop) EndInspect();
         }
 
+        /// <summary>The sides were swapped: put down whatever you were looking into (owner).</summary>
+        public void StopInspectingForSwap()
+        {
+            if (IsOwner && IsInspecting) EndInspect();
+        }
+
         private void EndInspect()
         {
             InspectStart.Value = 0.0;
@@ -475,6 +523,18 @@ namespace CargoClash
                 SetSwingingRpc(swing, smashTarget, hitTarget);
             }
             if (swing && !input.LooksAround && wish.sqrMagnitude <= 0.01f) FaceSwingTarget(deltaTime);
+            if (HighlandMatch.Instance != null && swing && !collector && Time.time >= nextRuinAimAt)
+            {
+                nextRuinAimAt = Time.time + .1f;
+                SendHighlandAimRpc(input.LooksAround ? LookDirection : transform.forward);
+            }
+            if (RuinCourtyard.Instance != null && (swing || free && collector && secondary)
+                && Time.time >= nextRuinAimAt)
+            {
+                nextRuinAimAt = Time.time + .1f;
+                Vector3 aim = input.LooksAround ? LookDirection : transform.forward;
+                SendRuinAimRpc(swing, aim);
+            }
         }
 
         private void UpdateSuck(bool suck)
@@ -553,6 +613,8 @@ namespace CargoClash
                 AimedGrab = CargoItem.FindGrabbable(transform.position, config.pickupRange);
                 AimedSmash = CargoItem.FindSmashable(transform.position, config.smashRange);
             }
+            if (AimedGrab != null && !RuinCourtyard.CargoReach(this, AimedGrab)) AimedGrab = null;
+            if (AimedSmash != null && !RuinCourtyard.CargoReach(this, AimedSmash)) AimedSmash = null;
             AimedEnemy = FindEnemyInReach();
             AimedSuck = input.LooksAround && Side == Side.Collector
                 ? CargoItem.FindSuckable(transform.position, Quaternion.Euler(0f, LookYaw, 0f) * Vector3.forward)
@@ -610,9 +672,10 @@ namespace CargoClash
             if (river != null) speed *= river.WadeMultiplier(transform.position);
             if (Sucking.Value) speed *= config.suckMoveMultiplier;
             else if (IsCharging) speed *= config.chargeMoveMultiplier;
-            Vector3 velocity = wish * speed;
+            float terrainSpeed = RuinCourtyard.Instance != null ? RuinCourtyard.Instance.SpeedAt(transform.position) : 1f;
+            Vector3 velocity = wish * speed * terrainSpeed;
             if (Time.time < pullUntil && !IsKnockedDown) velocity += pull;
-            if (Time.time < dashUntil) velocity = dashDirection * config.ramSpeed;
+            if (Time.time < dashUntil) velocity = dashDirection * (config.ramSpeed * terrainSpeed);
             if (slide.sqrMagnitude > 0.01f)
             {
                 velocity += slide;
@@ -681,8 +744,18 @@ namespace CargoClash
 
             // Standing on the ground beside the chest, wherever the ground is: banks and slopes aren't flat.
             Vector3 grab = carried.GrabPointWorld(this);
-            float feet = CargoItem.GroundBelow(new Vector3(grab.x, transform.position.y, grab.z), out float ground) ? ground : transform.position.y;
-            transform.position = new Vector3(grab.x, Mathf.MoveTowards(transform.position.y, feet, 6f * Time.deltaTime), grab.z);
+            if (RuinCourtyard.Instance != null)
+            {
+                // The two handles can straddle several risers; each carrier stands on their own tread.
+                Vector3 probe = new Vector3(grab.x, transform.position.y, grab.z);
+                float feet = CargoItem.TryRuinCarryFloor(probe, out float ground) ? ground : transform.position.y;
+                transform.position = new Vector3(grab.x, feet, grab.z);
+            }
+            else
+            {
+                float feet = CargoItem.GroundBelow(new Vector3(grab.x, transform.position.y, grab.z), out float ground) ? ground : transform.position.y;
+                transform.position = new Vector3(grab.x, Mathf.MoveTowards(transform.position.y, feet, 6f * Time.deltaTime), grab.z);
+            }
             Vector3 toCargo = carried.transform.position - transform.position;
             toCargo.y = 0f;
             if (toCargo.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(toCargo);
@@ -706,9 +779,11 @@ namespace CargoClash
         public void TeleportRpc(Vector3 position, Quaternion rotation)
         {
             airportRoute = null;
+            if (IsOwner && ZiplineRiding.Value) ZiplineRiding.Value = false;
             airportTravelLatched = false;
             nextAirportTravelAskAt = 0f;
             if (IsServer) ResetAirportFall();
+            ruinOwnerTraverseEnds = 0f;
             bool wasEnabled = controller.enabled;
             controller.enabled = false;
             netTransform.Teleport(position, rotation, transform.localScale);
@@ -721,15 +796,16 @@ namespace CargoClash
             slide = Vector3.zero;
         }
 
-        /// <summary>The host said yes: up or down the airport's ladder, or down its duct.</summary>
-        [Rpc(SendTo.Owner)]
+        /// <summary>The host said yes: up or down a ladder, down the airport's duct or the highland's zipline.</summary>
+        [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]
         private void StartAirportTravelRpc(AirportUse use)
         {
-            AirportFacility airport = AirportFacility.Instance;
-            if (airport == null) return;
-            airportRoute = airport.Route(use);
+            ITraversalSite site = TraversalSites.Current;
+            if (site == null) return;
+            airportRoute = site.Route(use);
+            if (IsOwner) ZiplineRiding.Value = use == AirportUse.ZiplineDown;
             airportTravelLatched = true;
-            airportTravelSpeed = airport.TravelSpeed(use);
+            airportTravelSpeed = site.TravelSpeed(use);
             airportPoint = 0;
             verticalSpeed = 0f;
             slide = pull = Vector3.zero;
@@ -758,7 +834,11 @@ namespace CargoClash
             controller.enabled = false;
             transform.position = next;
             controller.enabled = wasEnabled;
-            if (airportPoint == airportRoute.Length) airportRoute = null;
+            if (airportPoint == airportRoute.Length)
+            {
+                airportRoute = null;
+                if (IsOwner && ZiplineRiding.Value) ZiplineRiding.Value = false;
+            }
         }
 
         [Rpc(SendTo.Owner)]
@@ -799,32 +879,35 @@ namespace CargoClash
         {
             MatchDirector director = MatchDirector.Instance;
             return director != null && director.Phase.Value == MatchPhase.Playing && !IsKnockedDown && !IsStaggered
-                && Now >= serverAirportTravelUntil;
+                && Now >= serverAirportTravelUntil && !RuinClimbing.Value;
         }
 
         /// <summary>
-        /// The airport: E at the iron door, or walking into the ladder or the duct. The host checks the person is really
-        /// there. The duct takes one at a time, and nobody takes a crate for two up a ladder or down a duct.
+        /// The airport's iron door (E), or walking into a ladder, the airport's duct or the highland's zipline. The host
+        /// checks the person is really there. The duct and the zipline take one at a time, and nobody takes a crate for two
+        /// along any of them.
         /// </summary>
-        [Rpc(SendTo.Server)]
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void UseAirportRpc(AirportUse use)
         {
-            AirportFacility airport = AirportFacility.Instance;
-            AirportMatch rules = AirportMatch.Instance;
-            if (!ServerCanAct() || airport == null || rules == null || !airport.CanReach(use, transform.position)) return;
+            if (!ServerCanAct()) return;
             if (use == AirportUse.Door)
             {
-                rules.ServerToggleDoor(transform.position);
+                AirportFacility airport = AirportFacility.Instance;
+                AirportMatch rules = AirportMatch.Instance;
+                if (airport != null && rules != null && airport.CanReach(use, transform.position)) rules.ServerToggleDoor(transform.position);
                 return;
             }
+            ITraversalSite site = TraversalSites.Current;
+            if (site == null || !site.CanReach(use, transform.position)) return;
             CargoItem cargo = CarriedCargo;
             if (cargo != null && cargo.Definition.requiredCarriers > 1) return;
-            float seconds = airport.TravelSeconds(use, transform.position) + 0.2f;
-            if (!airport.ServerReserveTraversal(use, Now, seconds)) return;
+            float seconds = site.TravelSeconds(use, transform.position) + 0.2f;
+            if (!site.ServerReserveTraversal(use, Now, seconds)) return;
             ServerStopTools();
             serverRamUntil = 0;
             serverAirportTravelUntil = Now + seconds;
-            AutoPilot.Log($"AIRPORT {use} {DisplayName}");
+            AutoPilot.Log($"{(AirportFacility.Instance != null ? "AIRPORT" : "HIGHLAND")} {use} {DisplayName}");
             StartAirportTravelRpc(use);
         }
 
@@ -845,13 +928,15 @@ namespace CargoClash
             // Pressed again before hearing that the grab worked. That isn't asking to let go.
             if (carried != null) return;
             CargoItem target = CargoItem.Find(aimedCargoId);
-            if (target != null && target.IsWithin(transform.position, config.pickupRange + config.reachTolerance)) target.ServerTryGrab(this);
+            if (target != null && target.IsWithin(transform.position, config.pickupRange + config.reachTolerance)
+                && RuinCourtyard.CargoReach(this, target)) target.ServerTryGrab(this);
         }
 
         [Rpc(SendTo.Server)]
         private void SetSwingingRpc(bool swinging, ulong smashTargetId, ulong hitTargetId)
         {
             Swinging.Value = swinging && ServerCanAct() && CarriedCargo == null;
+            if (!Swinging.Value) ruinSwingWall = -1;
             SmashTargetId.Value = Swinging.Value && Side == Side.Interrupter ? smashTargetId : NetIds.None;
             HitTargetId.Value = Swinging.Value ? hitTargetId : NetIds.None;
         }
@@ -861,6 +946,7 @@ namespace CargoClash
         {
             Sucking.Value = sucking && ServerCanAct() && CarriedCargo == null && Side == Side.Collector;
             if (Sucking.Value) ServerStopSwinging();
+            else ruinSuckAim = Vector3.zero;
         }
 
         [Rpc(SendTo.Server)]
@@ -909,6 +995,19 @@ namespace CargoClash
         {
             TrackSpeed(deltaTime);
             ServerTrackAirportFall();
+            ServerTrackHighlandFall();
+            if (RuinCourtyard.Instance != null && !RuinClimbing.Value && !KnockedOut.Value &&
+                MatchDirector.Instance != null && MatchDirector.Instance.Phase.Value == MatchPhase.Playing &&
+                Time.time >= ruinPitGraceUntil &&
+                RuinCourtyard.Instance.TryPitReturn(transform.position, out Vector3 returnPoint))
+            {
+                ruinPitGraceUntil = Time.time + 1f;
+                CargoItem cargo = CarriedCargo;
+                if (cargo != null) cargo.ServerResetFromRuinPit();
+                ServerStopActions();
+                TeleportRpc(returnPoint, transform.rotation);
+                return;
+            }
             if (Now < serverRamUntil) ServerCheckRamHit();
             if (serverRespawnAt > 0.0 && Now >= serverRespawnAt) ServerRespawn();
             if (serverSlamAt > 0.0 && Now >= serverSlamAt) ServerSlam();
@@ -958,19 +1057,27 @@ namespace CargoClash
                 if (distance > reach) AutoPilot.Log($"MISS {DisplayName} at {person.DisplayName} distance={distance:0.00} reach={reach:0.00}");
             }
 
+            // The highland's bridge nails come before cargo behind them: the hammer is aimed where you look.
+            if (!collector && HighlandMatch.Instance != null && HighlandMatch.Instance.ServerHitNail(this, HighlandAim)) return;
+
             CargoItem target = SmashTarget;
-            if (target != null && target.IsWithin(transform.position, config.smashRange + config.reachTolerance))
+            if (target != null && target.IsWithin(transform.position, config.smashRange + config.reachTolerance)
+                && RuinCourtyard.CargoReach(this, target))
                 target.ServerApplySmash(this, config.smashSwingSeconds);
+            else if (Now - ruinSwingAimReceived < .25)
+                RuinCourtyard.Instance?.ServerHitWall(this, ruinSwingWall, ruinSwingAim);
         }
 
         /// <summary>Everything in front of you gets pulled in, and the first cargo to reach your hands stays there.</summary>
         private void ServerSuck(float deltaTime)
         {
             Vector3 forward = transform.forward;
+            if (Now - ruinSuckAimReceived < .25 &&
+                RuinCourtyard.Instance?.ServerRestoreWall(this, deltaTime, ruinSuckAim) == true) return;
             Vector3 mouth = transform.position + forward * 0.7f + Vector3.up * 0.9f;
             foreach (CargoItem cargo in CargoItem.All)
             {
-                if (!cargo.CanBeSuckedFrom(transform.position, forward)) continue;
+                if (!cargo.CanBeSuckedFrom(transform.position, forward) || !RuinCourtyard.CargoReach(this, cargo)) continue;
                 cargo.ServerPullToward(mouth, cargo.Definition.size == CargoSize.Small ? config.suckSpeedSmall : config.suckSpeedMedium, deltaTime);
                 if (cargo.EdgeDistance(transform.position) > config.suckGrabRange) continue;
                 if (cargo.ServerTryGrab(this)) return;
@@ -1008,8 +1115,12 @@ namespace CargoClash
             for (int i = CargoItem.All.Count - 1; i >= 0; i--)
             {
                 CargoItem cargo = CargoItem.All[i];
-                if (cargo.IsWithin(impact, radius)) cargo.ServerApplySmash(this, config.smashSwingSeconds * config.slamCargoSwings);
+                if (cargo.IsWithin(impact, radius) && RuinCourtyard.CargoReach(this, cargo))
+                    cargo.ServerApplySmash(this, config.smashSwingSeconds * config.slamCargoSwings);
             }
+            RuinCourtyard ruins = RuinCourtyard.Instance;
+            if (ruins != null)
+                ruins.ServerHitWall(this, ruins.FindWall(this, transform.forward, false), transform.forward);
             SlamRpc(impact);
         }
 
@@ -1157,9 +1268,40 @@ namespace CargoClash
             ServerKnockOut(null, Weapon.Fall, Vector3.zero);
         }
 
+        /// <summary>
+        /// The highland's canyon has no floor: whoever drops below the last ledge is knocked out, and nobody gets the
+        /// credit (host).
+        /// </summary>
+        /// <summary>Where the owner looked when the swing was asked for, or the body's facing for bots and old requests.</summary>
+        private Vector3 HighlandAim => Now - highlandAimReceived < 0.5 ? highlandAim : transform.forward;
+        private Vector3 highlandAim;
+        private double highlandAimReceived;
+        private double highlandFallIgnoreUntil;
+
+        [Rpc(SendTo.Server, Delivery = RpcDelivery.Unreliable, RequireOwnership = true)]
+        private void SendHighlandAimRpc(Vector3 aim)
+        {
+            if (aim.sqrMagnitude < 0.5f || aim.sqrMagnitude > 1.5f) return;
+            highlandAim = aim;
+            highlandAimReceived = Now;
+        }
+
+        private void ServerTrackHighlandFall()
+        {
+            HighlandFacility highland = HighlandFacility.Instance;
+            // Just respawned: the owner's teleport back to the road may not have reached the host yet.
+            if (highland == null || KnockedOut.Value || Now < highlandFallIgnoreUntil || !highland.InVoid(transform.position)) return;
+            MatchDirector director = MatchDirector.Instance;
+            if (director == null || director.Phase.Value != MatchPhase.Playing) return;
+            AutoPilot.Log($"FELL {DisplayName} into the canyon at=({transform.position.x:0},{transform.position.z:0})");
+            Health.Value = 0;
+            ServerKnockOut(null, Weapon.Fall, Vector3.zero);
+        }
+
         private void ServerRespawn()
         {
             ResetAirportFall();
+            highlandFallIgnoreUntil = Now + 1.5;
             serverRespawnAt = 0.0;
             KnockedOut.Value = false;
             Health.Value = MaxHealth;
@@ -1228,6 +1370,11 @@ namespace CargoClash
             ResetAirportFall();
             ServerStopActions();
             ServerClearCarry();
+            HasRuinVine.Value = false;
+            RuinBoostReadyUntil.Value = 0;
+            RuinClimbing.Value = false;
+            ruinSwingWall = -1;
+            ruinSuckAim = Vector3.zero;
             KnockedUntil.Value = 0;
             ImmuneUntil.Value = 0;
             StaggeredUntil.Value = 0;
@@ -1237,6 +1384,66 @@ namespace CargoClash
             Health.Value = MaxHealth;
             RamReadyAt.Value = 0;
             TeleportRpc(position, rotation);
+        }
+
+        [Rpc(SendTo.Server, RequireOwnership = true)]
+        private void UseRuinRpc(int action, Vector3 aim)
+        {
+            if (!ServerCanAct() || CarriedCargo != null || Now < nextRuinUseAt) return;
+            nextRuinUseAt = Now + .15;
+            RuinCourtyard.Instance?.ServerUse(this, action, aim);
+        }
+
+        [Rpc(SendTo.Server, Delivery = RpcDelivery.Unreliable, RequireOwnership = true)]
+        private void SendRuinAimRpc(bool swing, Vector3 aim)
+        {
+            RuinCourtyard ruins = RuinCourtyard.Instance;
+            if (ruins == null || !ServerCanAct() || CarriedCargo != null || !RuinCourtyard.ValidAim(this, aim)) return;
+            // A hammer swing or a blast of the blower at a wall; the blower sucking a broken one back up.
+            if (swing)
+            {
+                ruinSwingAim = aim;
+                ruinSwingAimReceived = Now;
+                ruinSwingWall = ruins.FindWall(this, aim, false);
+            }
+            if (!swing && Side == Side.Collector)
+            {
+                ruinSuckAim = aim;
+                ruinSuckAimReceived = Now;
+            }
+        }
+
+        internal void ServerStartRuinTraverse(Vector3 start, Vector3 end, float seconds)
+        {
+            ServerStopActions();
+            RuinClimbing.Value = true;
+            BeginRuinTraverseRpc(start, end, seconds);
+        }
+
+        [Rpc(SendTo.Owner)]
+        private void BeginRuinTraverseRpc(Vector3 start, Vector3 end, float seconds)
+        {
+            ruinTraverseStart = start;
+            ruinTraverseEnd = end;
+            ruinTraverseDuration = seconds;
+            ruinOwnerTraverseEnds = Time.time + seconds;
+        }
+
+        private void TickRuinTraverse()
+        {
+            if (ruinOwnerTraverseEnds <= 0f) return;
+            controller.enabled = false;
+            float progress = 1f - Mathf.Clamp01((ruinOwnerTraverseEnds-Time.time)/ruinTraverseDuration);
+            Vector3 ledge = new Vector3(ruinTraverseStart.x, ruinTraverseEnd.y + .12f, ruinTraverseStart.z);
+            transform.position = progress < .67f
+                ? Vector3.Lerp(ruinTraverseStart, ledge, progress/.67f)
+                : Vector3.Lerp(ledge, ruinTraverseEnd, (progress-.67f)/.33f);
+        }
+
+        internal void ServerFinishRuinTraverse(Vector3 position)
+        {
+            RuinClimbing.Value = false;
+            TeleportRpc(position, transform.rotation);
         }
 
         // ---- Everyone: feedback ----

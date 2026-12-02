@@ -68,6 +68,11 @@ namespace CargoClash
         private readonly Dictionary<PlayerAvatar, float> recentSmashers = new Dictionary<PlayerAvatar, float>();
         private GameConfig config;
         private Rigidbody body;
+        private Vector3 ruinResetPosition;
+        private Quaternion ruinResetRotation;
+        private bool hasRuinResetPoint;
+        private readonly List<PlayerAvatar> ruinDropCredit = new List<PlayerAvatar>();
+        private float ruinDropUntil;
         private Collider[] colliders;
         private float shakeUntil;
         private float squash;
@@ -529,8 +534,11 @@ namespace CargoClash
         {
             float sign = CarrierB.Value == avatar.NetworkObjectId ? 1f : -1f;
             float reach = definition.coCarryReach > 0f ? definition.coCarryReach : halfExtents.x + 0.55f;
-            return transform.position + Vector3.right * (sign * reach);
+            Vector3 axis = RuinCourtyard.Instance != null ? transform.right : Vector3.right;
+            return transform.position + axis * (sign * reach);
         }
+
+        public float CoCarryLift => definition.coCarryHeight > 0f ? definition.coCarryHeight : halfExtents.y + .02f;
 
         // ---- Host only ----
 
@@ -542,6 +550,24 @@ namespace CargoClash
             {
                 heldStill = still;
                 if (State.Value == CargoState.Ground) body.isKinematic = still;
+            }
+            if (hasRuinResetPoint && State.Value == CargoState.Ground &&
+                RuinCourtyard.Instance != null && RuinCourtyard.Instance.TryPitReturn(transform.position, out _))
+            {
+                ServerResetFromRuinPit();
+                return;
+            }
+            if (hasRuinResetPoint && State.Value == CargoState.Ground && !IsPlank &&
+                MatchDirector.Instance != null && MatchDirector.Instance.Phase.Value == MatchPhase.Playing &&
+                Time.time <= ruinDropUntil && ruinDropCredit.Count > 0 &&
+                LevelLayout.Instance.InTruckZone(transform.position))
+            {
+                ruinDropCredit.RemoveAll(player => player == null || !player.IsSpawned || player.Side != Side.Collector);
+                if (ruinDropCredit.Count > 0)
+                {
+                    RescueToBed(ruinDropCredit);
+                    return;
+                }
             }
             if (State.Value != CargoState.Carried) return;
 
@@ -576,25 +602,170 @@ namespace CargoClash
                 return;
             }
 
+            // Support can disappear while the players stand still (for example a broken floor).
+            if (hasRuinResetPoint && !CarryGroupSupported(a, b))
+            {
+                ServerClearCarriers();
+                ServerBecomeGround(Vector3.zero);
+                return;
+            }
+            // On the highland the ground can fall away under a crate for two standing still (the gravel road): then
+            // both let go, and the crate and they drop.
+            HighlandFacility highlandNow = HighlandFacility.Instance;
+            if (highlandNow != null && (!GroundBelow(transform.position, out _)
+                || !highlandNow.HasFooting(a.transform.position, a.transform.position.y)
+                || !highlandNow.HasFooting(b.transform.position, b.transform.position.y)))
+            {
+                ServerClearCarriers();
+                ServerBecomeGround(Vector3.zero);
+                return;
+            }
             Vector2 average = (a.ServerCoCarryInput + b.ServerCoCarryInput) * 0.5f;
             if (average.sqrMagnitude < 0.0025f) return;
 
-            float speed = config.runSpeed * definition.carrySpeedMultiplier;
-            RiverLevel river = RiverLevel.Instance;
-            if (river != null) speed *= river.WadeMultiplier(transform.position);
-            Vector3 next = transform.position + new Vector3(average.x, 0f, average.y) * (speed * deltaTime);
-            float lift = definition.coCarryHeight > 0f ? definition.coCarryHeight : halfExtents.y + 0.02f;
-            if (GroundBelow(next, out float ground)) next.y = Mathf.MoveTowards(transform.position.y, ground + lift, 4f * deltaTime);
-
-            if (Physics.CheckBox(next + Vector3.up * 0.06f, halfExtents * 0.9f, Quaternion.identity, GameLayers.LevelMask, QueryTriggerInteraction.Ignore)) return;
-            Vector3 offset = next - transform.position;
-            foreach (PlayerAvatar carrier in new[] { a, b })
+            if (!hasRuinResetPoint)
             {
-                Vector3 feet = GrabPointWorld(carrier) + offset;
-                if (Physics.CheckSphere(feet + Vector3.up * 0.9f, 0.3f, 1 << GameLayers.PlayerBlock, QueryTriggerInteraction.Ignore)) return;
+                float speed = config.runSpeed * definition.carrySpeedMultiplier;
+                RiverLevel river = RiverLevel.Instance;
+                if (river != null) speed *= river.WadeMultiplier(transform.position);
+                Vector3 next = transform.position + new Vector3(average.x, 0f, average.y) * (speed * deltaTime);
+                float lift = definition.coCarryHeight > 0f ? definition.coCarryHeight : halfExtents.y + 0.02f;
+                bool grounded = GroundBelow(next, out float ground);
+                if (grounded) next.y = Mathf.MoveTowards(transform.position.y, ground + lift, 4f * deltaTime);
+                // On the highland's ledges a crate for two never goes where it, or either carrier, would step into the canyon.
+                HighlandFacility highland = HighlandFacility.Instance;
+                if (highland != null && !grounded) return;
+
+                if (Physics.CheckBox(next + Vector3.up * 0.06f, halfExtents * 0.9f, Quaternion.identity, GameLayers.LevelMask, QueryTriggerInteraction.Ignore)) return;
+                Vector3 offset = next - transform.position;
+                foreach (PlayerAvatar carrier in new[] { a, b })
+                {
+                    Vector3 feet = GrabPointWorld(carrier) + offset;
+                    if (Physics.CheckSphere(feet + Vector3.up * 0.9f, 0.3f, 1 << GameLayers.PlayerBlock, QueryTriggerInteraction.Ignore)) return;
+                    if (highland != null && !highland.HasFooting(feet, carrier.transform.position.y)) return;
+                }
+                transform.position = next;
+                return;
             }
-            transform.position = next;
+            Vector3 step = new Vector3(average.x, 0f, average.y) * (config.runSpeed * definition.carrySpeedMultiplier * deltaTime);
+            float distance = step.magnitude;
+            if (RuinCourtyard.Instance != null)
+            {
+                RuinCourtyard ruins = RuinCourtyard.Instance;
+                step *= Mathf.Min(ruins.SpeedAt(a.transform.position), ruins.SpeedAt(b.transform.position));
+                distance = step.magnitude;
+            }
+            if (distance < .0001f) return;
+
+            Vector3 ruinNext = transform.position + step;
+            bool centreSupported = TryRuinCarryFloor(ruinNext - Vector3.up * CoCarryLift, out float centreFloor);
+            Vector3 gripA = GrabPointWorld(a) + step;
+            Vector3 gripB = GrabPointWorld(b) + step;
+            gripA.y = a.transform.position.y;
+            gripB.y = b.transform.position.y;
+            bool aSupported = TryRuinCarryFloor(gripA, out float aFloor);
+            bool bSupported = TryRuinCarryFloor(gripB, out float bFloor);
+            if (centreSupported) ruinNext.y = centreFloor + CoCarryLift;
+
+            if (BlockedCarrier(a, step, distance, aSupported ? aFloor : a.transform.position.y) ||
+                BlockedCarrier(b, step, distance, bSupported ? bFloor : b.transform.position.y)) return;
+
+            // Sweep at the higher end of this one-step transition, then check the actual destination.
+            // The box keeps its authored handle height; only each person's feet follow their own tread.
+            Vector3 from = transform.position;
+            from.y = Mathf.Max(from.y, ruinNext.y);
+            bool blocked = Physics.BoxCast(from, halfExtents * .95f, step / distance, out _,
+                transform.rotation, distance + .05f, GameLayers.LevelMask, QueryTriggerInteraction.Ignore) ||
+                Physics.CheckBox(ruinNext, halfExtents * .95f, transform.rotation,
+                    GameLayers.LevelMask, QueryTriggerInteraction.Ignore);
+            if (blocked) return;
+            transform.position = ruinNext;
+            if (!centreSupported || !aSupported || !bSupported)
+            {
+                ServerClearCarriers();
+                ServerBecomeGround(step / Mathf.Max(deltaTime, .001f));
+            }
         }
+
+        private bool CarryGroupSupported(PlayerAvatar a, PlayerAvatar b) =>
+            HasCarryFloor(transform.position - Vector3.up * CoCarryLift)
+            && HasCarryFloor(new Vector3(GrabPointWorld(a).x, a.transform.position.y, GrabPointWorld(a).z))
+            && HasCarryFloor(new Vector3(GrabPointWorld(b).x, b.transform.position.y, GrabPointWorld(b).z));
+
+        private const float RuinCarryStepUp = .3f;
+        private const float RuinCarryStepDown = .35f;
+
+        private static bool HasCarryFloor(Vector3 feet) => TryRuinCarryFloor(feet, out _);
+
+        /// <summary>A nearby tread only: a pit bottom or a tall wall cannot become a carrying step.</summary>
+        internal static bool TryRuinCarryFloor(Vector3 feet, out float height)
+        {
+            const float tolerance = .015f;
+            if (Physics.Raycast(feet + Vector3.up * (RuinCarryStepUp + tolerance), Vector3.down,
+                out RaycastHit floor, RuinCarryStepUp + RuinCarryStepDown + tolerance * 2f,
+                GameLayers.LevelMask, QueryTriggerInteraction.Ignore) && floor.normal.y >= .65f &&
+                floor.point.y <= feet.y + RuinCarryStepUp + tolerance &&
+                floor.point.y >= feet.y - RuinCarryStepDown - tolerance)
+            {
+                height = floor.point.y;
+                return true;
+            }
+            height = feet.y;
+            return false;
+        }
+
+        private bool BlockedCarrier(PlayerAvatar player, Vector3 step, float distance, float nextFloor)
+        {
+            Vector3 grip = GrabPointWorld(player);
+            grip.y = player.transform.position.y;
+            if (TryRuinCarryFloor(grip, out float currentFloor)) grip.y = currentFloor;
+            Bounds bounds = player.BodyBoundsAt(grip);
+            float radius = Mathf.Max(.05f, bounds.extents.x - .025f);
+            float offset = Mathf.Max(0f, bounds.extents.y - bounds.extents.x);
+            // A capsule's leading edge meets a riser before its centre reaches the next tread.
+            // Raise this horizontal sweep by at most one legal step, while retaining the full head/body clearance.
+            Vector3 bottom = bounds.center - Vector3.up * offset + Vector3.up * RuinCarryStepUp;
+            Vector3 top = bounds.center + Vector3.up * offset + Vector3.up * RuinCarryStepUp;
+            if (Physics.CapsuleCast(bottom, top, radius, step / distance, distance + .025f,
+                GameLayers.LevelMask, QueryTriggerInteraction.Ignore)) return true;
+            Vector3 landingOffset = step + Vector3.up * (nextFloor - grip.y);
+            return Physics.CheckCapsule(bottom + landingOffset, top + landingOffset, radius,
+                GameLayers.LevelMask, QueryTriggerInteraction.Ignore);
+        }
+
+        /// <summary>Places the actual prefab bottom on the authored ground/platform below a cargo marker.</summary>
+        public static Vector3 RuinSpawnPosition(CargoDefinition definition, Transform spot)
+        {
+            BoxCollider box = definition.prefab.GetComponent<BoxCollider>();
+            if (box == null) throw new System.InvalidOperationException("Ruin cargo needs a root BoxCollider: " + definition.name);
+            if (!Physics.Raycast(spot.position + Vector3.up * .5f, Vector3.down, out RaycastHit floor, 6f,
+                GameLayers.LevelMask, QueryTriggerInteraction.Ignore))
+                throw new System.InvalidOperationException("No floor under ruin cargo marker: " + spot.name);
+            float bottom = (box.center.y - box.size.y * .5f) * definition.prefab.transform.localScale.y;
+            return new Vector3(spot.position.x, floor.point.y - bottom + .02f, spot.position.z);
+        }
+
+        internal void SetRuinResetPoint(Vector3 position, Quaternion rotation)
+        {
+            hasRuinResetPoint = true;
+            ruinResetPosition = position;
+            ruinResetRotation = rotation;
+        }
+
+        internal void ServerResetFromRuinPit()
+        {
+            if (!IsServer || !hasRuinResetPoint || State.Value == CargoState.Rescued || State.Value == CargoState.Destroyed) return;
+            ServerClearCarriers();
+            ruinDropCredit.Clear();
+            ruinDropUntil = 0;
+            State.Value = CargoState.Ground;
+            SetPhysicsActive(true);
+            transform.SetPositionAndRotation(ruinResetPosition, ruinResetRotation);
+            body.position = ruinResetPosition;
+            body.rotation = ruinResetRotation;
+            body.linearVelocity = body.angularVelocity = Vector3.zero;
+        }
+
 
         /// <summary>
         /// On the airport, floors stand over floors: the crate keeps its carrying height over the highest floor under its
@@ -664,10 +835,30 @@ namespace CargoClash
             if (a != null && a.Side == Side.Collector) credit.Add(a);
             if (b != null && b.Side == Side.Collector) credit.Add(b);
 
+            RescueToBed(credit);
+        }
+
+        private void RescueToBed(List<PlayerAvatar> credit)
+        {
+            if (!IsServer || IsResolved) return;
             ServerClearCarriers();
             State.Value = CargoState.Rescued;
+            SetPhysicsActive(false);
             MatchDirector.Instance.ServerOnRescued(this, credit);
+            ruinDropCredit.Clear();
+            ruinDropUntil = 0;
+            LevelLayout layout = LevelLayout.Instance;
             StartCoroutine(FlyToBed(layout.NextBedPoint(), layout.BedRotation));
+        }
+
+        private void RememberRuinRelease(PlayerAvatar first, PlayerAvatar second = null)
+        {
+            if (!hasRuinResetPoint) return;
+            ruinDropCredit.Clear();
+            foreach (PlayerAvatar player in new[] { first, second })
+                if (player != null && player.IsSpawned && player.Side == Side.Collector && !ruinDropCredit.Contains(player))
+                    ruinDropCredit.Add(player);
+            ruinDropUntil = Time.time + config.ruinDropCreditSeconds;
         }
 
         /// <summary>It lands square with the bed, so it sits inside it however the truck came to rest.</summary>
@@ -714,6 +905,7 @@ namespace CargoClash
             if (definition.requiredCarriers > 1)
             {
                 if (!HasFreeSlot) return false;
+                if (hasRuinResetPoint && !RuinCourtyard.CargoReach(avatar, this)) return false;
                 if (CarrierA.Value == NetIds.None) CarrierA.Value = id;
                 else CarrierB.Value = id;
             }
@@ -733,12 +925,14 @@ namespace CargoClash
                     Vector3 position = transform.position;
                     float ground = Physics.Raycast(position + Vector3.up * 0.5f, Vector3.down, out RaycastHit floor, 4f,
                         GameLayers.LevelMask, QueryTriggerInteraction.Ignore) ? floor.point.y : position.y - halfExtents.y;
-                    position.y = ground + (definition.coCarryHeight > 0f ? definition.coCarryHeight : halfExtents.y + 0.02f);
-                    transform.SetPositionAndRotation(position, Quaternion.identity);
+                    position.y = ground + CoCarryLift;
+                    transform.SetPositionAndRotation(position, hasRuinResetPoint ? ruinResetRotation : Quaternion.identity);
                 }
             }
             avatar.ServerSetCarry(this);
             if (AutoPilot.Active) AutoPilot.Log($"PICKUP {definition.kind} by={avatar.DisplayName} side={avatar.Side} at=({transform.position.x:0},{transform.position.y:0},{transform.position.z:0})");
+            ruinDropCredit.Clear();
+            ruinDropUntil = 0;
             return true;
         }
 
@@ -751,6 +945,7 @@ namespace CargoClash
             avatar.ServerClearCarry();
             if (CarrierA.Value == NetIds.None && CarrierB.Value == NetIds.None)
             {
+                RememberRuinRelease(avatar);
                 ServerPlaceClearOfWalls(avatar);
                 ServerBecomeGround(avatar.transform.forward * 2.5f + Vector3.up * 2f);
             }
@@ -781,6 +976,7 @@ namespace CargoClash
         public void ServerDropAll(Vector3 direction)
         {
             if (State.Value != CargoState.Carried) return;
+            RememberRuinRelease(FindAvatar(CarrierA.Value), FindAvatar(CarrierB.Value));
             ServerPlaceClearOfWalls(FindAvatar(CarrierA.Value));
             ServerClearCarriers();
             ServerBecomeGround(direction * 4.5f + Vector3.up * 4.5f);

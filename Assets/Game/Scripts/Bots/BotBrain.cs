@@ -59,6 +59,9 @@ namespace CargoClash
             Brains.Remove(this);
         }
 
+        /// <summary>For the runtime checks: while bots stand idle, this one holds left click, that one right click.</summary>
+        internal static PlayerAvatar TestAttacker, TestSucker;
+
         public Vector2 Move => move;
         public bool LooksAround => false;
         public Vector2 Look => Vector2.zero;
@@ -77,8 +80,8 @@ namespace CargoClash
             {
                 // A test photographing someone wants nobody else moving about or hitting them.
                 move = Vector2.zero;
-                attack = false;
-                secondary = false;
+                attack = self == TestAttacker;
+                secondary = self == TestSucker;
                 return;
             }
 
@@ -192,7 +195,7 @@ namespace CargoClash
             float bestScore = float.MinValue;
             foreach (CargoItem cargo in CargoItem.All)
             {
-                if (cargo.IsPlank) continue;
+                if (cargo.IsPlank || !RuinCourtyard.BotCanReachCargo(self, cargo)) continue;
                 bool large = cargo.Definition.requiredCarriers > 1;
                 bool waitingForHelp = cargo.State.Value == CargoState.Carried && cargo.HasFreeSlot && CarriedByTeammate(cargo);
                 if (cargo.State.Value != CargoState.Ground && !waitingForHelp) continue;
@@ -314,7 +317,7 @@ namespace CargoClash
             float bestScore = float.MinValue;
             foreach (CargoItem cargo in CargoItem.All)
             {
-                if (cargo.State.Value != CargoState.Ground || cargo.IsPlank) continue;
+                if (cargo.State.Value != CargoState.Ground || cargo.IsPlank || !RuinCourtyard.BotCanReachCargo(self, cargo)) continue;
                 float distance = cargo.EdgeDistance(self.transform.position) + FloorDetour(cargo.transform.position, self.transform.position);
                 float score = (cargo.Definition.value + 10f) / (distance + 6f);
                 if (cargo.Durability.Value < 1f) score *= 1.4f;
@@ -460,44 +463,49 @@ namespace CargoClash
             Vector3 toGoal = goal - position;
             float rise = toGoal.y;
             toGoal.y = 0f;
-            // On the airport a goal can be right overhead, up on the deck: standing under it isn't getting there.
-            if (toGoal.magnitude <= stopDistance && (Mathf.Abs(rise) < 2.5f || AirportFacility.Instance == null)) return Vector2.zero;
+            // On the airport and the highland a goal can be right overhead, up on the deck or the road: standing under it
+            // isn't getting there.
+            ITraversalSite site = TraversalSites.Current;
+            if (toGoal.magnitude <= stopDistance && (Mathf.Abs(rise) < 2.5f || site == null)) return Vector2.zero;
 
             if (Time.time >= repathAt) Repath(position);
 
             Vector3 direction = toGoal;
+            bool entering = false;
             if (pathValid && corner < path.corners.Length)
             {
-                // On the airport a corner only counts as reached at its own height: the next one can be straight up the
-                // ladder or down the duct, right overhead or underfoot.
+                // Where there are ladders a corner only counts as reached at its own height: the next one can be straight
+                // up the ladder or down the duct or the zipline, right overhead or underfoot.
                 AirportFacility airport = AirportFacility.Instance;
                 Vector3 next = path.corners[corner];
                 Vector3 toCorner = next - position;
-                bool level = airport == null || Mathf.Abs(toCorner.y) < 1.5f;
+                bool level = site == null || Mathf.Abs(toCorner.y) < 1.5f;
                 toCorner.y = 0f;
                 if (toCorner.magnitude < 0.6f && level && corner < path.corners.Length - 1)
                 {
                     corner++;
                     next = path.corners[corner];
                     toCorner = next - position;
-                    level = airport == null || Mathf.Abs(toCorner.y) < 1.5f;
+                    level = site == null || Mathf.Abs(toCorner.y) < 1.5f;
                     toCorner.y = 0f;
                 }
                 direction = toCorner;
 
-                if (airport != null)
+                // Walking into a ladder, the duct or the zipline is what starts the climb or the slide (PlayerAvatar).
+                if (site != null && !level && site.TryEntryTarget(position, out Vector3 into))
                 {
-                    // Walking into the ladder or the duct is what starts the climb or the slide (PlayerAvatar).
-                    if (!level && airport.TryEntryTarget(position, out Vector3 into))
-                    {
-                        direction = into - position;
-                        direction.y = 0f;
-                    }
-                    OpenDoorIfShut(airport, position, next);
+                    direction = into - position;
+                    direction.y = 0f;
+                    entering = true;
                 }
+                if (airport != null) OpenDoorIfShut(airport, position, next);
             }
 
             direction.Normalize();
+            // On the highland a step the wrong way is a long fall: a bot never walks off an edge, not even after a case that
+            // went over it. Walking into the ladder or onto the zipline is the one way off the road.
+            HighlandFacility highland = HighlandFacility.Instance;
+            if (highland != null && !entering && !highland.HasFooting(position + direction * 0.9f, position.y)) return Vector2.zero;
             return new Vector2(direction.x, direction.z);
         }
 
@@ -517,7 +525,7 @@ namespace CargoClash
             pathValid = false;
             if (!NavMesh.SamplePosition(position, out NavMeshHit from, 3f, NavMesh.AllAreas)) return;
             if (!NavMesh.SamplePosition(goal, out NavMeshHit to, 4f, NavMesh.AllAreas)) return;
-            // A crate carried by two doesn't go up the airport's ladder or down its duct.
+            // A crate carried by two doesn't go up a ladder or down the duct or the zipline.
             CargoItem carried = self.CarriedCargo;
             int areas = carried != null && carried.Definition.requiredCarriers > 1 ? NavMesh.AllAreas & ~(1 << AirportFacility.TraversalArea) : NavMesh.AllAreas;
             if (!NavMesh.CalculatePath(from.position, to.position, areas, path)) return;

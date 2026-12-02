@@ -89,6 +89,9 @@ namespace CargoClash
             Active = true;
             AutoPilot pilot = rig.AddComponent<AutoPilot>();
             pilot.Parse(args);
+            // Tests run silently unless -ccSound is given. Pausing the listener leaves the volume settings
+            // (and the checks on them) untouched.
+            if (Array.IndexOf(args, "-ccSound") < 0) AudioListener.pause = true;
 
             // Without a display nothing limits the frame rate, and thousands of frames per second
             // make a test behave unlike a real game. 60 is what players see.
@@ -111,6 +114,10 @@ namespace CargoClash
                     case "-ccLevel": levelIndex = int.Parse(next); break;
                     case "-ccRiverTest": riverTest = true; break;
                     case "-ccAirportTest": airportTest = true; break;
+                    case "-ccRuinTest": ruinTest = true; break;
+                    case "-ccHighlandTest": highlandTest = true; break;
+                    case "-ccHalfMinutes": halfMinutes = int.Parse(next); break;
+                    case "-ccSwapAt": swapAt = float.Parse(next); break;
                     case "-ccAddress": address = next; break;
                     case "-ccHalfSeconds": HalfSecondsOverride = float.Parse(next); break;
                     case "-ccSmashScale": SmashScaleOverride = float.Parse(next); break;
@@ -129,6 +136,7 @@ namespace CargoClash
                     case "-ccUncapped": uncapped = true; break;
                     case "-ccTour": tourSpots = next; break;
                     case "-ccEyeTour": eyeTourSpots = next; break;
+                    case "-ccExportLevel": exportDirectory = next; break;
                     case "-ccDriveInput": driveInput = true; break;
                     case "-ccSwingBurst": burstEvery = float.Parse(next); break;
                     case "-ccInspectShots": inspectShotEvery = float.Parse(next); BotsIdle = true; break;
@@ -172,13 +180,19 @@ namespace CargoClash
             if (levelIndex < 0 || levelIndex >= GameConfig.Get().levels.Length || !GameConfig.Get().Level(levelIndex).IsReady)
                 throw new ArgumentOutOfRangeException(nameof(levelIndex), "Select an unlocked -ccLevel index.");
             rooms.SelectedLevel = levelIndex;
+            rooms.SelectedMinutes = halfMinutes > 0 ? halfMinutes : GameConfig.Get().Level(levelIndex).defaultMinutes;
+            if (halfMinutes > 0) StartCoroutine(CheckMatchLength());
+            if (swapAt >= 0f) StartCoroutine(SwapSidesMidHalf());
             if (!string.IsNullOrEmpty(shotDirectory) && mode != "menu") StartCoroutine(TakeScreenshots());
             if (riverTest) StartCoroutine(TestTheRiver());
             if (airportTest) StartCoroutine(TestTheAirport());
+            if (ruinTest) StartCoroutine(TestTheRuins());
+            if (highlandTest) StartCoroutine(TestTheHighland());
             if (forceCoCarry) StartCoroutine(ForceCoCarry());
             if (uncapped) StartCoroutine(MeasureFrames());
             if (!string.IsNullOrEmpty(tourSpots)) StartCoroutine(TourTheLevel());
             if (!string.IsNullOrEmpty(eyeTourSpots)) StartCoroutine(TourAtEyeLevel());
+            if (!string.IsNullOrEmpty(exportDirectory)) StartCoroutine(ExportLevel());
             if (driveInput) StartCoroutine(DriveWithKeysAndMouse());
             if (inspectShotEvery > 0f) StartCoroutine(PhotographInspects());
             if (!string.IsNullOrEmpty(startView)) GameSettings.FirstPerson = startView != "third";
@@ -946,6 +960,8 @@ namespace CargoClash
         {
             GameConfig config = GameConfig.Get();
             string untested = "interrupted every time";
+            // Rough ground (the highland) can catch a case on the way in; then another one is tried, three in all.
+            HashSet<CargoItem> stuck = new HashSet<CargoItem>();
             // Standing still with both hands busy, this is the easiest time for a bot to knock you over.
             for (int attempt = 0; attempt < 8; attempt++)
             {
@@ -958,7 +974,7 @@ namespace CargoClash
                 yield return LetGoOfCargo(keyboard, local);
 
                 // Late in a half, everything small may already have been carried off or broken.
-                CargoItem cargo = NearestSmallCargoFor(local);
+                CargoItem cargo = NearestSmallCargoFor(local, stuck);
                 if (cargo == null)
                 {
                     untested = "no small cargo left on the ground";
@@ -970,11 +986,26 @@ namespace CargoClash
                 float distance = config.suckRange * 0.6f;
                 Vector3 spot = cargo.transform.position + away * distance;
                 if (NavMesh.SamplePosition(spot, out NavMeshHit onGround, 3f, NavMesh.AllAreas)) spot = onGround.position;
+                // Stand where nothing (a tree's or a rock's blocker, a fence, a lip of ground) is in the way of the case
+                // coming up to the vacuum: the pull can't bring it through them. Without this a client in the tutorial
+                // kept ending up behind a tree.
+                float body = Mathf.Max(0.05f, Mathf.Min(cargo.HalfExtents.x, Mathf.Min(cargo.HalfExtents.y, cargo.HalfExtents.z)) * 0.9f);
+                for (int turn = 0; turn < 12; turn++)
+                {
+                    Vector3 around = cargo.transform.position + Quaternion.AngleAxis(turn * 30f, Vector3.up) * away * distance;
+                    if (!NavMesh.SamplePosition(around, out NavMeshHit there, 3f, NavMesh.AllAreas)) continue;
+                    Vector3 from = cargo.transform.position + Vector3.up * 0.05f;
+                    Vector3 path = there.position + Vector3.up * 0.9f - from;
+                    if (Physics.SphereCast(from, body, path.normalized, out _, path.magnitude, GameLayers.LevelMask, QueryTriggerInteraction.Ignore)) continue;
+                    spot = there.position;
+                    break;
+                }
                 Vector3 toCargo = cargo.transform.position - spot;
                 toCargo.y = 0f;
                 local.TeleportRpc(spot, Quaternion.LookRotation(toCargo));
                 yield return null;
                 yield return null;
+                Log($"SUCK try {cargo.Definition.kind} cargo={cargo.transform.position:F2} spot={spot:F2} me={local.transform.position:F2}");
 
                 bool interrupted = false;
                 float ends = Time.time + 3f;
@@ -1000,6 +1031,9 @@ namespace CargoClash
                 // Someone else picking it up, breaking it or delivering it first isn't the vacuum's fault either.
                 if (interrupted || cargo == null || cargo.State.Value != CargoState.Ground) continue;
                 Log($"SUCK nothing came in: {cargo.name} distance={cargo.EdgeDistance(local.transform.position):0.00}");
+                Log($"SUCK detail: me={local.transform.position:F2} fwd={local.transform.forward:F2} cargo={cargo.transform.position:F2}");
+                stuck.Add(cargo);
+                if (stuck.Count < 3) continue;
                 yield break;
             }
             suckUntested = true;
@@ -1087,13 +1121,14 @@ namespace CargoClash
             }
         }
 
-        private static CargoItem NearestSmallCargoFor(PlayerAvatar local)
+        private static CargoItem NearestSmallCargoFor(PlayerAvatar local, ICollection<CargoItem> skip = null)
         {
             CargoItem best = null;
             float bestDistance = float.MaxValue;
             foreach (CargoItem cargo in CargoItem.All)
             {
                 if (cargo.State.Value != CargoState.Ground || cargo.Definition.size != CargoSize.Small) continue;
+                if (skip != null && skip.Contains(cargo)) continue;
                 float distance = cargo.EdgeDistance(local.transform.position);
                 if (distance < bestDistance)
                 {
@@ -1111,6 +1146,8 @@ namespace CargoClash
             foreach (PlayerAvatar other in PlayerAvatar.All)
             {
                 if (other.Team == local.Team || other.IsKnockedDown || other.IsImmune) continue;
+                // On a ladder, the airport's duct or the highland's zipline nobody can be hit (the rules say so).
+                if (other.IsOnZipline || other.IsTravellingAirport) continue;
                 if (best == null || !other.IsBotVar.Value) best = other;
             }
             return best;
@@ -1221,6 +1258,7 @@ namespace CargoClash
             yield return ShotThenWait();
             yawBefore = local.LookYaw;
             Vector3 positionBefore = local.transform.position;
+            int healthBefore = local.Health.Value;
             for (int i = 0; i < 10; i++)
             {
                 SendKeys(keyboard, Key.W);
@@ -1231,7 +1269,11 @@ namespace CargoClash
             SendMouse(mouse, Vector2.zero, false, false);
             yield return null;
             Expect(Mathf.Abs(Mathf.DeltaAngle(yawBefore, local.LookYaw)) < 0.01f, "the view doesn't turn behind the pause menu");
-            Expect(Vector3.Distance(positionBefore, local.transform.position) < 0.3f, "the character doesn't walk behind the pause menu");
+            // The match carries on behind the menu: a bot's hit or slam moves you, which isn't walking.
+            if (local.Health.Value < healthBefore || local.IsKnockedDown || local.IsStaggered)
+                Log("CHECK skipped: someone hit the character while the pause menu was open, so whether it walks wasn't tested");
+            else
+                Expect(Vector3.Distance(positionBefore, local.transform.position) < 0.3f, "the character doesn't walk behind the pause menu");
             // The settings page opens from the pause menu, and its slider sets the look speed.
             MatchHud hud = MatchHud.Instance;
             float speedBefore = GameSettings.LookSpeed;

@@ -50,6 +50,34 @@ namespace CargoClash
         [Tooltip("The music speeds up and the timer turns red for this long at the end of a half.")]
         public float finalStretchSeconds = 15f;
         public float halfIntroSeconds = 4f;
+        [Tooltip("Seconds between two side swaps the host asks for in one half, so a double tap doesn't undo itself.")]
+        public float sideSwapCooldown = 3f;
+        [Tooltip("With longer halves than a level was made for, how many seconds after a piece is saved, smashed or lost a new one turns up in an empty spot.")]
+        public float refillDelay = 6f;
+
+        [Header("Ruin Courtyard")]
+        public float ruinUseRange = 2.4f;
+        public float ruinRestoreSeconds = 2f;
+        [Tooltip("Blasts of a collector's blower that knock a ruin wall down, 1 to 3 (the replicated state holds two partly blown stages).")]
+        public int ruinBlastsToBreak = 3;
+        public float ruinWallSwitchCooldown = 1f;
+        public float ruinThrowRange = 5f;
+        public float ruinPatchRadius = 1.4f;
+        public float ruinPatchSeconds = 6f;
+        public float ruinPatchSpeed = .7f;
+        public float ruinLadderSeconds = 16f;
+        public float ruinClimbSeconds = 1.6f;
+        public float ruinPickupSeconds = 12f;
+        public float ruinBoostSeconds = 2.5f;
+        public float ruinBoostReadySeconds = 5f;
+        public float ruinLandingWaitSeconds = 2f;
+        public float ruinPitReturnHeight = -6f;
+        public float ruinDepotHeight = 3.8f;
+        public float ruinDropCreditSeconds = 15f;
+        [Tooltip("Ruin Courtyard far blur, in metres from the camera. The play area is at most about 140 m across.")]
+        public float ruinFarBlurStart = 95f;
+        public float ruinFarBlurEnd = 320f;
+        [Range(.5f, 1.5f)] public float ruinFarBlurRadius = .9f;
 
         [Header("Helicopter")]
         [Tooltip("It starts flying in this long before it arrives over the truck.")]
@@ -250,8 +278,20 @@ namespace CargoClash
                  "goes up the long parking ramp at half speed, which costs them most of a half), Interrupters to start smashing it.")]
         [Range(0f, 1f)] public float airportLargeCargoInterest = 0.3f;
 
+        [Header("Highland level")]
+        [Tooltip("Metres a second up or down the highland's long ladder between the ladder platform and the road (18 m).")]
+        public float highlandLadderSpeed = 3.6f;
+        [Tooltip("Metres a second down the zipline from the road to its lower station, along the cable.")]
+        public float highlandZiplineSpeed = 11f;
+        [Tooltip("Hammer blows to knock each of the rope bridge's two nails out. With both out the bridge drops for the rest of the half.")]
+        [Min(1)] public int highlandNailHits = 3;
+        [Tooltip("Seconds after someone steps onto a gravel road segment before it gives way.")]
+        public float highlandCollapseDelay = 1.2f;
+
         [Header("Cargo")]
         public CargoDefinition[] cargo;
+        [Tooltip("Ruin-only Astra cargo definitions. Kinds sharing a size share its authored 10/30/100 spawn slots.")]
+        public CargoDefinition[] ruinCargo;
         [Tooltip("Cargo looks damaged once its durability falls to this.")]
         public float damagedBelow = 0.67f;
         [Tooltip("Cargo looks nearly destroyed once its durability falls to this.")]
@@ -307,8 +347,28 @@ namespace CargoClash
             get
             {
                 if (AutoPilot.HalfSecondsOverride > 0f) return AutoPilot.HalfSecondsOverride;
+                // The host picked a length on the level select; everyone reads it from the roster.
+                SessionRoster roster = SessionRoster.Instance;
+                if (roster != null && roster.HalfMinutes.Value > 0) return roster.HalfMinutes.Value * 60f;
                 LevelLayout layout = LevelLayout.Instance;
                 return layout != null && layout.halfSeconds > 0f ? layout.halfSeconds : halfSeconds;
+            }
+        }
+
+        public const int MinHalfMinutes = 1;
+        public const int MaxHalfMinutes = 5;
+
+        /// <summary>
+        /// How much longer than the level was made for this match's halves are, at least 1. The cargo is laid out for the
+        /// level's own length; longer halves get more of it, refilled as the field empties (MatchDirector).
+        /// </summary>
+        public float LengthFactor
+        {
+            get
+            {
+                LevelLayout layout = LevelLayout.Instance;
+                float designed = layout != null && layout.halfSeconds > 0f ? layout.halfSeconds : halfSeconds;
+                return Mathf.Max(1f, EffectiveHalfSeconds / Mathf.Max(1f, designed));
             }
         }
 

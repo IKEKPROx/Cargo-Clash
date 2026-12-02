@@ -127,6 +127,8 @@ namespace CargoClash
         public Button pauseResumeButton;
         public Button pauseSettingsButton;
         public Button pauseLeaveButton;
+        [Tooltip("Only the host's pause card has it: the teams swap Collectors and Interrupters straight away.")]
+        public Button pauseSwapButton;
         public SettingsPanel settings;
 
         private readonly List<Text> labelPool = new List<Text>();
@@ -172,6 +174,13 @@ namespace CargoClash
             pausePanel.SetActive(false);
             pauseResumeButton.onClick.AddListener(() => pausePanel.SetActive(false));
             pauseLeaveButton.onClick.AddListener(() => RoomService.Instance.Leave());
+            if (pauseSwapButton != null)
+                pauseSwapButton.onClick.AddListener(() =>
+                {
+                    MatchDirector director = MatchDirector.Instance;
+                    if (director != null) director.RequestSwapSidesRpc();
+                    pausePanel.SetActive(false);
+                });
             // The settings page takes the pause card's place, and Back brings the card back.
             pauseSettingsButton.onClick.AddListener(() =>
             {
@@ -199,6 +208,7 @@ namespace CargoClash
 
         private void Update()
         {
+            UpdateSwapButton();
             UpdateCursor();
             MatchDirector director = MatchDirector.Instance;
             if (director == null || !director.IsSpawned)
@@ -397,6 +407,24 @@ namespace CargoClash
         }
 
         /// <summary>Called on every computer when someone's knocked out.</summary>
+        /// <summary>The host swapped sides mid-half: say who collects now, big, for a moment.</summary>
+        /// <summary>Only the host can swap sides, and only while a half is being played; kept current while the card is open.</summary>
+        private void UpdateSwapButton()
+        {
+            if (pauseSwapButton == null || !pausePanel.activeSelf) return;
+            MatchDirector director = MatchDirector.Instance;
+            bool canSwap = director != null && director.IsSpawned && director.IsServer && director.Phase.Value == MatchPhase.Playing;
+            GameObject slot = pauseSwapButton.transform.parent.gameObject;
+            if (slot.activeSelf != canSwap) slot.SetActive(canSwap);
+        }
+
+        public void ShowSidesSwapped(Team collectors)
+        {
+            PlayerAvatar local = PlayerAvatar.Local;
+            bool mine = local != null && local.Team == collectors;
+            ShowTimedBanner(mine ? GameText.SwappedToCollectors : GameText.SwappedToInterrupters);
+        }
+
         public void ShowKnockOut(PlayerAvatar attacker, PlayerAvatar victim, Weapon weapon)
         {
             PlayerAvatar local = PlayerAvatar.Local;
@@ -569,6 +597,15 @@ namespace CargoClash
                 return;
             }
 
+            if (local.RuinClimbing.Value)
+            {
+                promptA.Hide();
+                promptB.Hide();
+                crosshairRing.enabled = false;
+                targetBar.SetActive(false);
+                return;
+            }
+
             CargoItem carried = local.CarriedCargo;
             CargoItem target = null;
             if (carried != null)
@@ -580,6 +617,9 @@ namespace CargoClash
                 bool interrupter = local.Side == Side.Interrupter;
                 target = interrupter && local.AimedSmash != null ? local.AimedSmash : local.AimedGrab;
                 ShowAimPrompts(local, interrupter);
+                // Carrying a ruin vine: say what it is for, under whatever the aim shows.
+                if (RuinCourtyard.Instance != null && local.HasRuinVine.Value && !promptB.gameObject.activeSelf)
+                    promptB.Show(null, GameText.RuinHaveVine);
             }
 
             // Someone to hit comes before any cargo, the same as in the swing itself.
@@ -676,6 +716,34 @@ namespace CargoClash
         {
             CargoItem grab = local.AimedGrab;
             CargoItem smash = local.AimedSmash;
+            RuinCourtyard ruins = RuinCourtyard.Instance;
+            if (ruins != null && !local.RuinClimbing.Value && !local.IsKnockedDown)
+            {
+                int action = ruins.FindUse(local, local.LookDirection, grab == null);
+                string useWords = ruins.UsePrompt(local, action);
+                // A standing wall: the hammer, or the collector's blower a few times. A broken one: suck it back up.
+                string wallKey = null, wallWords = null;
+                int standing = ruins.FindWall(local, local.LookDirection, false);
+                if (standing >= 0)
+                {
+                    wallKey = GameText.KeyAttack;
+                    wallWords = interrupter ? GameText.RuinBreak
+                        : GameText.RuinBlowDown(ruins.BlastsToBreak - ruins.WallBlasts(standing));
+                }
+                else if (!interrupter && ruins.FindWall(local, local.LookDirection, true) >= 0)
+                {
+                    wallKey = GameText.KeySecondary;
+                    wallWords = GameText.RuinRestore;
+                }
+                if (useWords != null || wallWords != null)
+                {
+                    if (useWords != null) promptA.Show(GameText.KeyInteract, useWords);
+                    else promptA.Show(wallKey, wallWords);
+                    if (useWords != null && wallWords != null) promptB.Show(wallKey, wallWords);
+                    else promptB.Hide();
+                    return;
+                }
+            }
             if (local.Sucking.Value)
             {
                 promptA.Show(GameText.KeySecondary, GameText.PromptSucking);

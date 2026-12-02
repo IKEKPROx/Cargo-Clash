@@ -44,6 +44,8 @@ namespace CargoClash
         public readonly NetworkVariable<bool> FillWithBots = new NetworkVariable<bool>(false);
         public readonly NetworkVariable<bool> InGame = new NetworkVariable<bool>(false);
         public readonly NetworkVariable<int> Level = new NetworkVariable<int>(0);
+        /// <summary>Minutes in each half, the host's pick.</summary>
+        public readonly NetworkVariable<int> HalfMinutes = new NetworkVariable<int>(0);
 
         private GameConfig config;
         private readonly Dictionary<ulong, CrewLook> earlyLooks = new Dictionary<ulong, CrewLook>();
@@ -67,6 +69,7 @@ namespace CargoClash
             }
 
             Level.Value = RoomService.Instance.SelectedLevel;
+            HalfMinutes.Value = Mathf.Clamp(RoomService.Instance.SelectedMinutes, GameConfig.MinHalfMinutes, GameConfig.MaxHalfMinutes);
             NetworkManager.OnClientConnectedCallback += AddHuman;
             NetworkManager.OnClientDisconnectCallback += RemoveHuman;
             NetworkManager.SceneManager.OnLoadEventCompleted += HandleSceneLoaded;
@@ -118,6 +121,7 @@ namespace CargoClash
                 foreach (RosterEntry entry in Entries)
                     if (!entry.Ready) return false;
                 if (FillWithBots.Value) return true;
+                if (LevelScene == RuinCourtyard.SceneName) return orange > 0 && orange == blue;
                 return orange > 0 && blue > 0 && Mathf.Abs(orange - blue) <= 1;
             }
         }

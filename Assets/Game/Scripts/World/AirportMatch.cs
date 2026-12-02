@@ -45,6 +45,23 @@ namespace CargoClash
         /// <summary>Cases the warehouse still has to send out this half.</summary>
         public bool HasPending => queue.Count > 0;
         public int Pending => queue.Count;
+        /// <summary>What the cases still in the warehouse are worth together.</summary>
+        public int PendingValue
+        {
+            get
+            {
+                int value = 0;
+                foreach (CargoDefinition definition in queue) value += definition.value;
+                return value;
+            }
+        }
+
+        /// <summary>A longer half: one more case joins the end of the warehouse's queue (host).</summary>
+        public void ServerQueueMore(CargoDefinition definition)
+        {
+            queue.Enqueue(definition);
+            Queued.Value++;
+        }
 
         // ---- Host only ----
 

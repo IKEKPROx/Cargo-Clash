@@ -639,7 +639,7 @@ namespace CargoClash
         /// <summary>What's in your hands: nothing while they're busy or you're on the ground, and otherwise what your side carries.</summary>
         private Tool ToolFor(PlayerAvatar local, CargoItem carried, bool knocked)
         {
-            if (carried != null || knocked || Time.time < tossUntil || Time.time < pushUntil || local.IsInspecting) return Tool.None;
+            if (carried != null || knocked || Time.time < tossUntil || Time.time < pushUntil || local.IsInspecting || local.IsOnZipline) return Tool.None;
             return local.Side == Side.Interrupter ? Tool.Hammer : Tool.Vacuum;
         }
 
@@ -1020,6 +1020,19 @@ namespace CargoClash
         private void ChoosePoses(CargoItem carried, bool knocked, float walk, float stride,
             out ArmPose rightPose, out ArmPose leftPose, out float stiffness)
         {
+            // Hanging from the highland zipline's trolley: both fists up on its bar at the top of the view (a case you hold
+            // rides in the crook of your arm, out of sight), the legs swinging below.
+            PlayerAvatar rider = PlayerAvatar.Local;
+            if (!knocked && rider != null && rider.IsOnZipline)
+            {
+                float sway = Mathf.Sin(Time.time * 3.1f) * 0.012f;
+                rightPose = ArmPose.Fixed(new Vector3(0.15f, 0.17f + sway, 0.46f), Quaternion.Euler(-118f, -6f, -8f), HandShape.Fist);
+                leftPose = ArmPose.Fixed(new Vector3(-0.15f, 0.17f - sway, 0.46f), Quaternion.Euler(-118f, 6f, 8f), HandShape.Fist);
+                torsoTarget = new Vector3(-6f, 0f, 0f);
+                stiffness = 700f;
+                return;
+            }
+
             if (knocked)
             {
                 KnockedPoses(out rightPose, out leftPose);

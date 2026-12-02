@@ -32,6 +32,8 @@
 | 第一人称的手、货物裂开和碎块 | 只在本地播放，不影响规则，也不走网络 | `FirstPersonRig`、`CargoItem`、`CargoPieces` |
 | 河流关卡：水流推货、漂出场地算流失、木屋放木板、插板、木板到时冲走 | 主机。挡板每个槽插进去的时间是 `NetworkList`，各电脑按它显示木板新旧 | `RiverMatch`（挂在 MatchDirector 的网络物体上） |
 | 机场关卡：铁门、仓库逐件出货、从二楼摔下 | 主机。门的状态、这半场仓库要出几件、出了几件是 `NetworkVariable`，各电脑按它转门、摆仓库里待发的货；传送带按比赛时钟各自转，带面推人由拥有者算、推散货由主机算；爬梯子和滑风管由拥有者沿路线自己走（主机先确认能走）；摔下楼由主机看脚落在哪里判定 | `AirportMatch`（挂在 MatchDirector 的网络物体上）、场景里的 `AirportFacility`、`PlayerAvatar.UseAirportRpc`、`ServerTrackAirportFall` |
+| 玛雅遗迹：可破坏墙（吹倒、砸倒、吸回）、托举、掉坑回位 | 主机。墙、梯子这些机关的状态按位存在 `MatchDirector.RuinBits`，扔藤蔓留下的减速区在 `MatchDirector.RuinPatches`（`NetworkList`，现在场上没有藤蔓），各电脑按它们摆石块；掉到坑底以下由主机传回回位点，手里的货回到它的开局位置 | `RuinCourtyard`（场景里，`RuinCourtyard*.cs`）、`PlayerAvatar.UseRuinRpc`、`CargoItem.ServerResetFromRuinPit` |
+| 高地：梯子、单向滑索、掉进山谷 | 爬梯子和滑索由拥有者沿路线自己走（主机先确认能走，滑索一次一个人），和机场的梯子共用一套（`ITraversalSite`）；掉到山谷里由主机判定：人淘汰、货算流失 | 场景里的 `HighlandFacility`、`PlayerAvatar.UseAirportRpc`、`ServerTrackHighlandFall` |
 
 改联网逻辑时，先想清楚这段代码在哪台电脑上跑。写 `NetworkVariable` 和判定规则都只在主机上做。
 
@@ -185,13 +187,13 @@ Astra 的四种货物（`独立建模/互动货物_v08`）：烟盒、现金箱�
 
 开始场景是 `Assets/CargoRover/Scenes/CargoRover.unity`，由 `CargoClashBuilder.BuildTitleScene` 生成，再由 `Tools > Cargo Clash > Apply Menu Presentation`（`CargoClashMenuPresentation`）加上主菜单后面的循环：能看见车内的货车（`make_menu_truck.py`）、三个人的动作（`make_menu_animation.py` 写的 `Menu_*.fbx`）和 `MenuLoop.json`（方向盘、车的晃动、表情、镜头），由 `MenuDeliveryLoop` 播放。改这段看交接说明第 21 步，不打包看效果用 `MenuLoopPreview`。页面的跳转在 `TitleFlow`：打开就是主菜单 → 选关 → 练习或大厅。加入别人的房间不选关，由主机决定。
 
-**关卡列表**在 `GameConfig.levels`，由 `CargoClashBuilder.BuildLevelList` 写入，一共 5 张卡片：教学关（`Level01`）、河流关卡（`LevelRiver`）、机场（`LevelAirport`），后面两张是还在做的遗迹庭院（组员 ChenHaoyu311 的 `codex/ruin-v10-layout` 分支）和高地：`scene` 为空的关卡，卡片是锁着的。选关页每行 3 张，没排满的一行居中。一关可以有自己的半场时长（`LevelLayout.halfSeconds`）、按种类摆的货物点（`LevelLayout.kindSpots`）和自己的比赛音乐（`LevelLayout.matchMusic`）。开放一关要做三件事：
+**关卡列表**在 `GameConfig.levels`，由 `CargoClashBuilder.BuildLevelList` 写入，一共 5 张卡片：教学关（`Level01`）、河流关卡（`LevelRiver`）、机场（`LevelAirport`），玛雅遗迹（`LevelRuinCourtyard`，见下面“玛雅遗迹”）、高地（`LevelHighland`，见下面“高地”）。`scene` 为空的关卡，卡片是锁着的。选关页每行 3 张，没排满的一行居中。一关可以有自己的半场时长（`LevelLayout.halfSeconds`）、按种类摆的货物点（`LevelLayout.kindSpots`）和自己的比赛音乐（`LevelLayout.matchMusic`）。开放一关要做三件事：
 
 1. 在 `Assets/Game/Scenes` 做好场景（照 `CargoClashBuilder.River.cs` 或 `.Airport.cs` 写一个生成脚本，`LevelLayout` 和 `MatchHud` 都要有）。
 2. 在 `BuildLevelList` 填上它的 `scene`，再写进 `GameConfig` 和 Build Settings：机场的生成命令就是这样做的（`BuildAirportLevel` 末尾）。**不要为此运行 `Build Game Content`**，它会盖掉第 18 步以后的人物、菜单和界面。
-3. 卡片图是 `Assets/Game/UI/Card_*.png`，928×500：河流和机场的由生成脚本从场景渲染，教学关那张是实机截图（窗口运行时加 `-ccHideUi -ccShotDir 目录` 拍下来，再裁成这个比例），遗迹庭院那张是它分支里的 `RuinCard.png`，高地的占位图是 `make_ui.py -- --only cards` 画的。
+3. 卡片图是 `Assets/Game/UI/Card_*.png`，928×500：河流、机场的由生成脚本从场景渲染，教学关那张是实机截图（窗口运行时加 `-ccHideUi -ccShotDir 目录` 拍下来，再裁成这个比例），玛雅遗迹那张 `Card_Ruins.png` 是从它分支里的 `Resources/RuinCourtyard/RuinCard.png` 拷过来的，高地的由它的生成脚本从场景渲染。
 
-列表顺序改了以后，`-ccLevel` 的编号跟着变（现在 1 是河流，2 是机场），测试命令和文档要一起改。
+列表顺序改了以后，`-ccLevel` 的编号跟着变（现在 1 是河流，2 是机场，3 是玛雅遗迹，4 是高地），测试命令和文档要一起改。
 
 开局时主机把选的关卡放进 `SessionRoster.Level`，加载场景都从这里取，不要再写死场景名。
 
@@ -250,6 +252,37 @@ Astra 的雨天河流关卡（`game design/独立建模/雨天河流关卡_v16_�
 - **音乐。** `LevelLayout.matchMusic`（60 秒，45 秒起是加速段）按半场的时间播，半场短于 60 秒时最后 15 秒会跳到加速段；进场、半场之间、直升机和结算播 `matchInterlude`（`MatchHud.UpdateMusic`、`GameAudio.SetTimedMusic`）。
 - 测试：`-ccLevel 2` 选这一关，`-ccAirportTest` 跑机场专项（主机上用真实按键：两边开关门、传送带送货送人、抱着金条上下梯子、滑风管、风管出口不能往上爬、从二楼掉到传送带没事、掉到地面被淘汰、下半场门重新关上、锤子砸不坏门）。`-ccForceCoCarry` 在机场上半场把鹅箱放到坡道上，看两人合搬能上坡。
 
+## 玛雅遗迹（MAYA RUINS）
+
+组员 ChenHaoyu311 做的关卡，在 `codex/ruin-v10-layout` 分支上开发，第 32 步（2026-11-28）合并进来。玩法、场地坐标、货物和数值见 `Docs/玛雅遗迹_机制说明.md`：中间一道城墙，三道门和两座货仓的侧墙可以破坏（破坏方锤一下就倒，收集方吹 3 下才倒，按住右键吸 2 秒能修回去），两个深坑，金字塔和神殿顶上有货，每半场 120 秒。
+
+- **场景** `Assets/Game/Scenes/LevelRuinCourtyard.unity` 里只有摄像机、界面、`LevelLayout` 这些；场地大多是 `RuinCourtyard` 在运行时搭的（`Assets/Game/Scripts/World/RuinCourtyard*.cs`：碰撞、清理地上的碎石和草团、城墙和石块、坑的台阶、边界、公路）。布局（出生点、货点、坑、墙、可活动范围）在 `Assets/Game/Resources/RuinCourtyard/RuinLayout.json`，新建筑、城墙和石墙由 `Tools/blender/make_ruin_maya.py` 生成 `RuinCourtyard_Maya.fbx` 和 `RuinMaya.json`，坑的台阶由 `make_ruin_pit_stairs.py` 生成。数值在 `GameConfig` 的 Ruin Courtyard 一栏（`ruinBlastsToBreak`、`ruinRestoreSeconds` 等）。
+- **货物**用这一关自己的四个联网预制体（`Ruin_Cargo_*`，在 `GameConfig.ruinCargo`，`RoomService.Awake` 里注册）：烟盒和现金 10 分，金条 30 分，鹅箱 100 分，43 件一共 1040 分，由 `MatchDirector.SpawnRuins` 按布局放。和其他关卡的 5/15/30/100 不一样，是这一关的设计。
+- **那边再推新版本时**：合并后先运行 `Tools > Cargo Clash > Fit Ruin Scene`（`CargoClashBuilder.Ruin.cs`：那边的场景是从更早的教学关做的，这一步补上第一人称检视的手臂，并把车队和人物材质的光泽改回来），再运行 `Apply Crew Appearance` 和 `Apply Menu Pages`。那个分支在 11/18 复制过当时的主菜单、人物和菜单动作文件，都比这里旧，合并冲突时用这边的（`CargoRover.unity`、`CargoClashBuilder.Title.cs`、`Crew_*_Visual.fbx`、`Menu_Short.fbx`、`make_ui.py`、`make_menu_animation.py` 等），也别让它把已经删掉的旧文件带回来（比如 `UI_ButtonGloss.png`）。
+- `-ccExportLevel 目录` 把运行中的整张地图导出成 OBJ 和布局，`Tools/blender/build_ruin_delivery.py` 再打成一个 .blend（给美术用，见机制说明第 7 节）。
+- 测试：`-ccLevel 3` 选这一关，`-ccRuinTest` 跑遗迹专项（`AutoPilot.Ruin.cs`：43 件货和 1040 分、每个出生点和货点都走得到卡车、地上碎石清掉、坑和导航、锤倒城门再吸回、梯子、托举、从坑里搬货上来、两人合抬；客户端检查同步过来的墙、梯子和合抬）。已知问题：两人合抬大箱走上深坑台阶的那一项还没通过。
+
+## 高地（HIGHLAND）
+
+组员做的山地 V73（仓库外 `game design/独立建模/山地_v73_场景精修/`，说明是里面的 `打开说明_美术精修与接入.md`）。公路在上面（约 24 米），事故车和两队出生点都在路上；下面的峡谷里有五块石台，东坡碎石坡从公路下到 14 米的平台，再沿小路和石桥到各处。18 米的梯子连着 6 米高的梯子台和公路（两个方向都能爬），单向滑索从公路滑到 0 米的滑索下站（只能往下，一次一个人）。峡谷没有底：掉到最低的落脚处以下 8 米（`HighlandFacility.voidHeight`，约 -12 米）的人淘汰（没人得分，战报“掉进山谷了”），货算流失（谁都不得分）。每半场 60 秒。
+
+- **文件。** 组员的比赛包 `CargoClash_MountainV73_游戏接入.unitypackage` 原样导入在 `Assets/CargoClash_MountainV73`（美术、着色器、导入设置 `MountainV73Importer`）和 `Assets/CargoClash_MountainV73_Match`（`MountainV73_Match.prefab`：`LevelLayout`、20 个货点、两队各 3 个出生点、交货区、车斗、碰撞都在 Level 层）。出了新版本就导入新包覆盖（资产编号不变），再运行下面的生成命令。
+- **场景** `Assets/Game/Scenes/LevelHighland.unity` 由 `CargoClashBuilder.Highland.cs` 生成，不要手改：`Tools > Cargo Clash > Build Highland Level`（`-executeMethod CargoClashBuilder.BuildHighlandLevel`），它只动高地、关卡列表和 Build Settings，然后再运行 `Apply Crew Appearance` 和 `Apply Menu Pages`。生成时从模型量出梯子上下站的位置（`Anchor_Ladder_*`，从顶上哪边有公路的落脚台算方向）、滑索的路线（沿 `Interact_Zipline_Cable` 的网格取点，脚吊在钢索下 2.8 米，`HighlandHang`，滑轮就挂在钢索上），日志里看 `[Builder] Highland`：每个出生点和货点走得到卡车，两件鹅箱不走梯子和滑索也到得了。灯光和雾照组员预览场景的数值。
+- **梯子和滑索**和机场的梯子、风管是同一套（`ITraversalSite`、`TraversalSites.Current`；`AirportUse` 加了 `ZiplineDown`）：走进去就自动开始，爬梯子可以抱一人搬的货，两人合搬的不行；路上打不到人也不会被打。速度在 `GameConfig` 的 Highland level 一栏。机器人地图上梯子（双向）和滑索（只往下）是连接（区域 3，合搬时不走）。
+- **防掉落（只在高地）：** 生成时用每档最大的货试放货点，和地形重叠的挪开（`FitHighlandSpots`，否则货一出生被弹开会穿过平台掉下去）。两人抬箱时箱子底下和两人脚下都要有地面；机器人往前一步脚下没地就停住，走进梯子口和滑索台除外（`HighlandFacility.HasFooting`）。真人不受限制。
+- **木桥和碎石路**的规则在 `HighlandMatch`（挂在 MatchDirector 的网络物体上，生成命令会加上）：破坏方用锤子砸木桥上端的两颗钉子（`GameConfig.highlandNailHits` 下一颗，瞄准哪颗打哪颗），两颗都掉了桥就绕远端甩下去，这半场不回来；碎石路 12 段，有人站上去就开始抖，`highlandCollapseDelay` 秒后掉下去，这半场不回来。状态都在 `NetworkVariable`（每颗钉子挨了几下，每段一个位），各电脑的 `HighlandFacility.LateUpdate` 按它摆。掉了的桥和路用 `NavMeshObstacle` 从机器人地图上挖掉，下半场开始恢复。钉子的网格是生成时按两个定位点从组员的钉子网格里切开的（`SplitNail`）。
+- **滑索的样子：** 拥有者坐上滑索时把 `PlayerAvatar.ZiplineRiding` 设为真，各电脑据此让滑轮跟着人走（`HighlandFacility.ShowZipline`），第三人称两只手各抓滑轮下面的一个木把手（`CharacterVisual.HangFromZipline`，在动画之后：从肩膀到把手算两段手臂，手肘朝外，手腕伸直）。两个把手的位置是生成时从滑轮的网格量出来的（`MeasureZiplineGrips`，存在 `HighlandFacility.ziplineGrips`，日志里有 `zipline grips`）。滑轮离人的脚一样高，手臂够不着把手的体型（矮的最明显）整个模型往上提，只提模型、不动规则里的位置，上下各用零点一两秒。第一人称两只拳头举在视野上方（`FirstPersonRig.ChoosePoses`）。
+- **直升机：** 组员的车斗是侧着导出的（它自己的上方沿着公路），直升机按车斗自己的上方吊会歪。生成时给车斗套一个摆正的外壳 `BedPivot`（和河流一样），直升机吊外壳。为此场景里的组员预制体是解开（Unpack）的。
+- 货点 `Spawn_Small_10` 原来在机器人地图上走不到卡车，生成时挪到旁边走得到的平地（`ReachHighlandSpots`）。
+- 测试：`-ccLevel 4` 选这一关，`-ccHighlandTest` 跑高地专项（主机上用真实按键：满员 20 件 500 分、交货区只在公路上算、抱着货上下梯子、滑索下去、滑索不能往上、掉进山谷被淘汰再回到公路、货掉进山谷算流失；上半场站上碎石路看它塌、人掉下去，下半场确认桥和路都恢复，再用锤子砸两颗钉子看桥掉下去）。
+
+## 比赛时长、换边和补货
+
+- **时长：** 选关页下面一行“每半场 ‹ › ”，先是“按关卡默认”（`LevelInfo.defaultMinutes`：教学关、机场、高地 1 分钟，遗迹 2 分钟，河流 3 分钟），按箭头选 1–5 分钟，选了就对所有关卡生效（`TitleFlow.ChangeMinutes`、`RoomService.SelectedMinutes`）。主机的选择在 `SessionRoster.HalfMinutes`，各电脑的 `GameConfig.EffectiveHalfSeconds` 都从这里读（测试的 `-ccHalfSeconds` 仍然优先）。
+- **换边：** 比赛中主机按 Esc，暂停卡上多一个“交换攻守”（只有主机的卡上有，只在半场进行中），点了两队立刻交换收集方和破坏方，计时不停，手里的货放下，检视中断，所有人看到横幅（`MatchDirector.RequestSwapSidesRpc` → `ServerSwapSides`，`sideSwapCooldown` 防连点）。每个半场开始时，收集方是上半场结束时的另一队。
+- **补货：** 选的时长比这一关原本的长（`GameConfig.LengthFactor` = 选的秒数 ÷ 原本的秒数），就按多出来的比例给一笔额外的货（开局摆出的总分 × (倍数 − 1)）。每有一件货被送走、砸掉或流失，`refillDelay` 秒后在同尺寸（或同种类）的空货点补一件同样的，直到额外的分值用完；附近有人或有货的点不放，15 秒找不到空位就不补，离半场结束不到几秒也不补（`MatchDirector.ScheduleRefill`、`RefillField`）。机场的补货排进仓库的出货队列，仓库照这一关原本的节奏出货。
+- 测试：`-ccHalfMinutes N` 像选关页那样选时长并检查计时，`-ccSwapAt 秒` 让主机在上半场这么多秒时换边并检查（谁收集、计时、放下货、连点不会换回去、下半场换回）。日志里看 `LENGTH`、`REFILL`、`SWAP`。
+
 ## 怎么验证
 
 改完代码，至少编译通过并跑一局机器人对局。先退出打开这个工程的 Unity，再运行：
@@ -270,15 +303,23 @@ grep CCTEST /tmp/cargo-match.log
 
 **无窗口运行不渲染，所以渲染的问题查不出来。** 改了渲染器、相机或材质，还要窗口运行一局（加 `-ccShotDir 目录`），`errors` 要是 0，并且看一眼截图。
 
+**窗口运行时屏幕要一直亮着。** 熄屏、锁屏或窗口被挡住时，游戏不出画面，就停在那里，等有人动电脑才继续，然后报超时（2026-11-28 卡过 26 分钟，日志里没有任何报错）。没人看着时，跑窗口测试的脚本里加一行 `caffeinate -di -w $$ &!`。
+
+**局域网要两边都用真实按键跑一次**（主机和客户端都加 `-ccDriveInput`），只跑机器人对局（`-ccBotLocal`）测不到客户端的 `HumanInput` 和那些“按住不放”的请求。改了联网、输入或工具的逻辑都要跑。
+
 `AutoPilot` 的其他参数：
 
 | 参数 | 作用 |
 |---|---|
 | `-ccMode host` / `client` | 开局域网主机 / 加入，配合 `-ccAddress`、`-ccExpectClients` 测两台机器 |
-| `-ccLevel 编号` | 练习和开房选第几关（从 0 数），1 是河流关卡，2 是机场。不加就是教学关 |
+| `-ccLevel 编号` | 练习和开房选第几关（从 0 数），1 是河流关卡，2 是机场，3 是玛雅遗迹，4 是高地。不加就是教学关 |
 | `-ccLanguage zh` | 这一局用中文，不保存。测试默认是英文 |
+| `-ccSound` | 自动测试默认静音（暂停 `AudioListener`，音量设置不变），加这个参数才有声音 |
 | `-ccRiverTest` | 河流关卡的专项测试，见上面“河流关卡”。配合 `-ccLevel 1`，加 `-ccShotDir` 会拍拿木板和挡板的照片 |
 | `-ccAirportTest` | 机场的专项测试，见上面“机场关卡”。配合 `-ccLevel 2`，不要加 `-ccBotLocal`（它自己操作本地玩家），加 `-ccShotDir` 会拍开门、梯子顶和摔倒 |
+| `-ccRuinTest` | 玛雅遗迹的专项测试（`AutoPilot.Ruin.cs`），见上面“玛雅遗迹”。配合 `-ccLevel 3`，加 `-ccShotDir` 会拍照 |
+| `-ccHalfMinutes 分钟` / `-ccSwapAt 秒` | 选每半场的时长（1–5）/ 让主机在上半场这一秒换边，见上面“比赛时长、换边和补货” |
+| `-ccHighlandTest` | 高地的专项测试（`AutoPilot.Highland.cs`），见上面“高地”。配合 `-ccLevel 4`，不要加 `-ccBotLocal`，加 `-ccShotDir` 会拍梯子顶、滑索下站和掉进山谷 |
 | `-ccMode menu` | 用真实的点击走一遍开始页面的每一屏并拍照，同时检查锁着的关卡点不进去、加入失败有提示，CREW 页的按钮、滑块、预览和改了之后能传到房间，以及设置页的每一项（垂直同步、帧率上限、画质、音量、鼠标反转、灵敏度、按 APPLY 改窗口、切到中文再切回来、Esc 退出）。配合 `-ccShotDir`，窗口运行。它会改窗口大小，跑之前先存一份 PlayerPrefs（见下面） |
 | `-ccShotDir 目录`、`-ccShotEvery 秒` | 窗口运行时定时截图，用来检查画面 |
 | `-ccSmashScale 倍数` | 临时改砸货时间，用来比较平衡 |

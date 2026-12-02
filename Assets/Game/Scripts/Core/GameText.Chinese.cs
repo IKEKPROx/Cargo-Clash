@@ -10,6 +10,33 @@ namespace CargoClash
     {
         private static readonly Dictionary<string, string> Chinese = new Dictionary<string, string>
         {
+            // Ruin Courtyard.
+            ["TAKE VINE"] = "拾取藤蔓",
+            ["THROW VINE"] = "投掷藤蔓",
+            ["BLOW DOWN WALL ({0} MORE BLASTS)"] = "吹倒墙（还要吹{0}下）",
+            ["You have a vine: press E to throw it and slow your opponents"] = "你拥有藤蔓，按E扔出可减速对手",
+            ["ATTACH VINE"] = "挂上藤蔓",
+            ["CLIMB"] = "攀爬",
+            ["TEAM BOOST"] = "合作托举",
+            ["BREAK WALL"] = "破坏墙体",
+            ["HOLD TO RESTORE WALL"] = "按住复原墙体",
+            ["PULL UP TEAMMATE"] = "拉队友上来",
+            ["READY TO BOOST"] = "准备托举",
+            ["MAYA RUINS"] = "玛雅遗迹",
+            ["EACH HALF"] = "每半场",
+            ["LEVEL DEFAULT"] = "按关卡默认",
+            ["SWAP SIDES"] = "交换攻守",
+            ["SIDES SWAPPED - YOU COLLECT NOW"] = "攻守交换 - 现在你们是收集方",
+            ["SIDES SWAPPED - YOU SMASH NOW"] = "攻守交换 - 现在你们是破坏方",
+            ["1 MINUTE"] = "1 分钟",
+            ["{0} MINUTES"] = "{0} 分钟",
+            ["COLLECTOR BASE"] = "收集方出生区",
+            ["INTERRUPTER BASE"] = "破坏方出生区",
+            ["3 CREW / CARRY TO TRUCK"] = "三人集合 · 运货回车",
+            ["3 CREW / BLOCK THE CARGO"] = "三人集合 · 拦人砸货",
+            ["SITE CLOSED"] = "现场封锁",
+            ["DO NOT CROSS"] = "请勿跨越警戒线",
+
             // Rooms.
             ["The host left the game."] = "主机离开了游戏。",
             ["Could not join that room. Check the code and try again."] = "加入不了这个房间。检查一下房间码再试试。",
@@ -39,7 +66,6 @@ namespace CargoClash
             ["TUTORIAL"] = "教学关",
             ["RIVER FLATS"] = "雨天河滩",
             ["AIRPORT"] = "机场货运区",
-            ["RUIN COURTYARD"] = "遗迹庭院",
             ["HIGHLAND"] = "高地",
             ["LEVEL {0}: {1}"] = "第 {0} 关：{1}",
 
@@ -188,6 +214,8 @@ namespace CargoClash
             ["KNOCKED OUT BY {0}  -  BACK IN {1}"] = "被 {0} 击倒  -  {1} 秒后复活",
             ["FELL"] = "摔下楼了",
             ["FELL FROM THE DECK  -  BACK IN {0}"] = "从楼上摔下来了  -  {0} 秒后复活",
+            ["FELL INTO THE CANYON"] = "掉进山谷了",
+            ["FELL INTO THE CANYON  -  BACK IN {0}"] = "掉进山谷了  -  {0} 秒后复活",
             ["KNOCKOUT!"] = "击倒！",
             ["DOUBLE KNOCKOUT!"] = "双杀！",
             ["TRIPLE KNOCKOUT!"] = "三连击倒！",

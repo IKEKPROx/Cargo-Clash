@@ -18,6 +18,25 @@ namespace CargoClash
             return Chinese.TryGetValue(context == null ? english : english + "|" + context, out string chinese) ? chinese : english;
         }
 
+        public static string RuinTakeVine => T("TAKE VINE");
+        public static string RuinThrowVine => T("THROW VINE");
+        public static string RuinHaveVine => T("You have a vine: press E to throw it and slow your opponents");
+        public static string RuinAttachVine => T("ATTACH VINE");
+        public static string RuinClimb => T("CLIMB");
+        public static string RuinBoost => T("TEAM BOOST");
+        public static string RuinBreak => T("BREAK WALL");
+        public static string RuinBlowDown(int blastsLeft) => F("BLOW DOWN WALL ({0} MORE BLASTS)", blastsLeft);
+        public static string RuinRestore => T("HOLD TO RESTORE WALL");
+        public static string RuinPullTeammate => T("PULL UP TEAMMATE");
+        public static string RuinBoostReady => T("READY TO BOOST");
+        public static string RuinTitle => T("MAYA RUINS");
+        public const string RuinCollectorBaseEnglish = "COLLECTOR BASE";
+        public const string RuinInterrupterBaseEnglish = "INTERRUPTER BASE";
+        public const string RuinCollectorAssemblyEnglish = "3 CREW / CARRY TO TRUCK";
+        public const string RuinInterrupterAssemblyEnglish = "3 CREW / BLOCK THE CARGO";
+        public const string RuinCordonEnglish = "SITE CLOSED";
+        public const string RuinKeepOutEnglish = "DO NOT CROSS";
+
         /// <summary>T with a format string, so each language can put the numbers where it wants them.</summary>
         public static string F(string english, params object[] values) => string.Format(T(english), values);
 
@@ -43,6 +62,9 @@ namespace CargoClash
         public static string Back => T("BACK");
         public static string ComingSoon => T("COMING SOON");
         public static string LevelHint => T("New here? Start with the tutorial.");
+        public static string HalfLength => T("EACH HALF");
+        public static string LevelDefaultLength => T("LEVEL DEFAULT");
+        public static string Minutes(int minutes) => minutes == 1 ? T("1 MINUTE") : F("{0} MINUTES", minutes);
         public static string LevelLocked => T("That level isn't ready yet. Try the tutorial!");
         /// <summary>A level's name from GameConfig.levels.</summary>
         public static string LevelTitle(string title) => T(title);
@@ -118,6 +140,9 @@ namespace CargoClash
         public static string CollectorChip => T("COLLECTOR");
         public static string InterrupterChip => T("INTERRUPTER");
         public static string SidesSwapped => T("HALF-TIME: SIDES SWAP");
+        public static string SwapSides => T("SWAP SIDES");
+        public static string SwappedToCollectors => T("SIDES SWAPPED - YOU COLLECT NOW");
+        public static string SwappedToInterrupters => T("SIDES SWAPPED - YOU SMASH NOW");
         public static string TimeUp => T("TIME!");
         public static string NoCargoLeft => T("NO CARGO LEFT!");
         public static string HelicopterIncoming => T("HELICOPTER INCOMING!");
@@ -221,9 +246,10 @@ namespace CargoClash
 
         public static string KnockedOutBy(string attacker, int seconds) => F("KNOCKED OUT BY {0}  -  BACK IN {1}", Name(attacker), seconds);
 
-        /// <summary>In the feed after someone's name, when they fell off the airport's upper deck onto hard ground.</summary>
-        public static string FellVerb => T("FELL");
-        public static string FellRespawn(int seconds) => F("FELL FROM THE DECK  -  BACK IN {0}", seconds);
+        /// <summary>In the feed after someone's name, when they fell off the airport's upper deck onto hard ground, or into the highland's canyon.</summary>
+        public static string FellVerb => HighlandFacility.Instance != null ? T("FELL INTO THE CANYON") : T("FELL");
+        public static string FellRespawn(int seconds) => HighlandFacility.Instance != null
+            ? F("FELL INTO THE CANYON  -  BACK IN {0}", seconds) : F("FELL FROM THE DECK  -  BACK IN {0}", seconds);
 
         /// <summary>For knocking people out one after another.</summary>
         public static string Streak(int count)

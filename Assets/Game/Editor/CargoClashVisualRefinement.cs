@@ -12,7 +12,8 @@ public static class CargoClashVisualRefinement
     private const string AvatarPath = "Assets/Game/Prefabs/Avatar.prefab";
     private static readonly string[] CrewScenes =
         { "Assets/CargoRover/Scenes/CargoRover.unity", "Assets/Game/Scenes/Level01.unity", "Assets/Game/Scenes/LevelRiver.unity",
-          "Assets/Game/Scenes/LevelAirport.unity" };
+          "Assets/Game/Scenes/LevelAirport.unity", "Assets/Game/Scenes/LevelRuinCourtyard.unity",
+          "Assets/Game/Scenes/LevelHighland.unity" };
 
     // Astra's cloth (her V20 on): the two bodies carry a FabricUV, and her Blender materials put a woven normal map on the
     // overalls and the jacket (canvas twill) and on the shirts (cotton knit), at the strengths of her Normal Map nodes.

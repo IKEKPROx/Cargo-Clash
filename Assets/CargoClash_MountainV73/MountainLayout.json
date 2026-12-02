@@ -1,0 +1,3185 @@
+{
+  "sourceHash": "df6540c64fd05739c7a69f14a4c5ee3bf7f7268786f9004b8f1375c5cbea8f20",
+  "nearTrees": 10,
+  "colliders": 92,
+  "probes": [
+    {
+      "name": "CollisionSource_Bridge_1_3",
+      "point": {
+        "x": 19.52555,
+        "y": -48.03997,
+        "z": -0.643211
+      }
+    },
+    {
+      "name": "CollisionSource_Bridge_1_3",
+      "point": {
+        "x": 20.67555,
+        "y": -43.43997,
+        "z": -0.245926
+      }
+    },
+    {
+      "name": "CollisionSource_Bridge_1_3",
+      "point": {
+        "x": 22.97555,
+        "y": -54.93997,
+        "z": -1.583321
+      }
+    },
+    {
+      "name": "CollisionSource_Bridge_1_3",
+      "point": {
+        "x": 24.12555,
+        "y": -53.78997,
+        "z": -1.477188
+      }
+    },
+    {
+      "name": "CollisionSource_Bridge_1_3",
+      "point": {
+        "x": 25.27555,
+        "y": -52.63997,
+        "z": -1.439934
+      }
+    },
+    {
+      "name": "CollisionSource_Bridge_1_3",
+      "point": {
+        "x": 27.57555,
+        "y": -65.28997,
+        "z": -2.941383
+      }
+    },
+    {
+      "name": "CollisionSource_Bridge_1_3",
+      "point": {
+        "x": 28.72555,
+        "y": -64.13997,
+        "z": -2.8591
+      }
+    },
+    {
+      "name": "CollisionSource_Bridge_1_3",
+      "point": {
+        "x": 29.87555,
+        "y": -62.98997,
+        "z": -2.792259
+      }
+    },
+    {
+      "name": "CollisionSource_Bridge_1_3",
+      "point": {
+        "x": 32.17555,
+        "y": -68.73997,
+        "z": -3.543373
+      }
+    },
+    {
+      "name": "CollisionSource_GravelRamp_East",
+      "point": {
+        "x": 40.7453,
+        "y": -11.34236,
+        "z": 16.428963
+      }
+    },
+    {
+      "name": "CollisionSource_GravelRamp_East",
+      "point": {
+        "x": 40.7453,
+        "y": -5.59236,
+        "z": 20.852036
+      }
+    },
+    {
+      "name": "CollisionSource_GravelRamp_East",
+      "point": {
+        "x": 41.8953,
+        "y": -4.44236,
+        "z": 21.736649
+      }
+    },
+    {
+      "name": "CollisionSource_GravelRamp_East",
+      "point": {
+        "x": 43.0453,
+        "y": -13.64236,
+        "z": 14.659714
+      }
+    },
+    {
+      "name": "CollisionSource_GravelRamp_East",
+      "point": {
+        "x": 43.0453,
+        "y": -6.74236,
+        "z": 19.967407
+      }
+    },
+    {
+      "name": "CollisionSource_GravelRamp_East",
+      "point": {
+        "x": 45.3453,
+        "y": -13.64236,
+        "z": 14.659714
+      }
+    },
+    {
+      "name": "CollisionSource_GravelRamp_East",
+      "point": {
+        "x": 45.3453,
+        "y": -5.59236,
+        "z": 20.852036
+      }
+    },
+    {
+      "name": "CollisionSource_GravelRamp_East",
+      "point": {
+        "x": 46.4953,
+        "y": -12.49236,
+        "z": 15.54435
+      }
+    },
+    {
+      "name": "CollisionSource_GravelRamp_East",
+      "point": {
+        "x": 47.6453,
+        "y": -7.89236,
+        "z": 19.082802
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_0_0",
+      "point": {
+        "x": -1.18979,
+        "y": -64.70477,
+        "z": -0.753755
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_0_0",
+      "point": {
+        "x": -0.34979,
+        "y": -64.28477,
+        "z": -0.751886
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_0_1",
+      "point": {
+        "x": 0.55213,
+        "y": -65.20131,
+        "z": -0.792084
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_0_1",
+      "point": {
+        "x": 1.81213,
+        "y": -67.30131,
+        "z": -1.290062
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_0_10",
+      "point": {
+        "x": 16.12611,
+        "y": -74.62155,
+        "z": -3.372541
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_0_10",
+      "point": {
+        "x": 17.38611,
+        "y": -75.46155,
+        "z": -3.085599
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_0_11",
+      "point": {
+        "x": 17.84158,
+        "y": -76.07146,
+        "z": -3.983669
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_0_11",
+      "point": {
+        "x": 19.10158,
+        "y": -77.33146,
+        "z": -4.274075
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_0_12",
+      "point": {
+        "x": 19.56199,
+        "y": -76.58317,
+        "z": -4.498965
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_0_12",
+      "point": {
+        "x": 20.40199,
+        "y": -76.16317,
+        "z": -4.199794
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_0_13",
+      "point": {
+        "x": 21.35902,
+        "y": -77.63464,
+        "z": -4.341852
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_0_13",
+      "point": {
+        "x": 22.61902,
+        "y": -79.31464,
+        "z": -4.470407
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_0_2",
+      "point": {
+        "x": 2.32125,
+        "y": -67.02713,
+        "z": -1.21154
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_0_2",
+      "point": {
+        "x": 3.16125,
+        "y": -67.02713,
+        "z": -1.378837
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_0_3",
+      "point": {
+        "x": 3.98541,
+        "y": -68.46174,
+        "z": -1.527937
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_0_3",
+      "point": {
+        "x": 4.82541,
+        "y": -67.20174,
+        "z": -1.757574
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_0_4",
+      "point": {
+        "x": 5.76314,
+        "y": -68.67019,
+        "z": -1.857648
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_0_4",
+      "point": {
+        "x": 6.60314,
+        "y": -68.67019,
+        "z": -1.873227
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_0_5",
+      "point": {
+        "x": 7.58074,
+        "y": -69.97628,
+        "z": -2.145053
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_0_5",
+      "point": {
+        "x": 8.42074,
+        "y": -69.55628,
+        "z": -2.352535
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_0_6",
+      "point": {
+        "x": 9.23958,
+        "y": -70.55626,
+        "z": -2.569933
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_0_6",
+      "point": {
+        "x": 10.49958,
+        "y": -72.23626,
+        "z": -2.696841
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_0_7",
+      "point": {
+        "x": 10.96204,
+        "y": -71.21884,
+        "z": -2.499322
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_0_7",
+      "point": {
+        "x": 11.80204,
+        "y": -71.21884,
+        "z": -2.684648
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_0_8",
+      "point": {
+        "x": 12.6817,
+        "y": -73.04736,
+        "z": -3.054993
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_0_8",
+      "point": {
+        "x": 13.5217,
+        "y": -72.20736,
+        "z": -2.86129
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_0_9",
+      "point": {
+        "x": 14.44662,
+        "y": -73.15326,
+        "z": -2.764647
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_0_9",
+      "point": {
+        "x": 15.28662,
+        "y": -73.99326,
+        "z": -2.7302
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_1_0",
+      "point": {
+        "x": -0.15935,
+        "y": -63.29476,
+        "z": -0.605508
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_1_0",
+      "point": {
+        "x": 0.68065,
+        "y": -62.45476,
+        "z": -0.871759
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_1_1",
+      "point": {
+        "x": 1.60509,
+        "y": -63.86178,
+        "z": -1.044335
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_1_1",
+      "point": {
+        "x": 2.44509,
+        "y": -64.70178,
+        "z": -0.933907
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_1_10",
+      "point": {
+        "x": 17.10931,
+        "y": -73.30244,
+        "z": -3.680227
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_1_10",
+      "point": {
+        "x": 18.36931,
+        "y": -74.14244,
+        "z": -3.809751
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_1_11",
+      "point": {
+        "x": 18.87587,
+        "y": -73.84731,
+        "z": -3.704563
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_1_11",
+      "point": {
+        "x": 19.71587,
+        "y": -73.84731,
+        "z": -3.398594
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_1_12",
+      "point": {
+        "x": 20.57944,
+        "y": -74.90831,
+        "z": -4.622745
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_1_12",
+      "point": {
+        "x": 21.83944,
+        "y": -76.58831,
+        "z": -4.038013
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_1_13",
+      "point": {
+        "x": 22.29475,
+        "y": -76.3274,
+        "z": -4.609132
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_1_13",
+      "point": {
+        "x": 23.55475,
+        "y": -76.7474,
+        "z": -3.971529
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_1_2",
+      "point": {
+        "x": 3.27325,
+        "y": -64.86294,
+        "z": -1.382385
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_1_2",
+      "point": {
+        "x": 4.11325,
+        "y": -64.86294,
+        "z": -1.421905
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_1_3",
+      "point": {
+        "x": 4.98345,
+        "y": -65.52914,
+        "z": -1.560507
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_1_3",
+      "point": {
+        "x": 6.24345,
+        "y": -67.20914,
+        "z": -1.238218
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_1_4",
+      "point": {
+        "x": 6.79284,
+        "y": -66.90466,
+        "z": -1.958684
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_1_4",
+      "point": {
+        "x": 7.63284,
+        "y": -66.48466,
+        "z": -1.551404
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_1_5",
+      "point": {
+        "x": 8.47782,
+        "y": -67.8219,
+        "z": -1.511997
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_1_5",
+      "point": {
+        "x": 9.31782,
+        "y": -67.8219,
+        "z": -2.213298
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_1_6",
+      "point": {
+        "x": 10.16051,
+        "y": -68.93882,
+        "z": -1.861124
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_1_6",
+      "point": {
+        "x": 11.42051,
+        "y": -70.19882,
+        "z": -2.071314
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_1_7",
+      "point": {
+        "x": 12.25924,
+        "y": -70.78217,
+        "z": -3.022241
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_1_7",
+      "point": {
+        "x": 13.09924,
+        "y": -70.78217,
+        "z": -2.766656
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_1_8",
+      "point": {
+        "x": 13.65765,
+        "y": -70.8595,
+        "z": -3.248917
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_1_8",
+      "point": {
+        "x": 14.91765,
+        "y": -72.1195,
+        "z": -2.430267
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_1_9",
+      "point": {
+        "x": 15.42434,
+        "y": -72.27763,
+        "z": -3.391493
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_1_9",
+      "point": {
+        "x": 16.26434,
+        "y": -71.43763,
+        "z": -3.31951
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_2_0",
+      "point": {
+        "x": 0.83899,
+        "y": -61.17168,
+        "z": -0.732057
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_2_0",
+      "point": {
+        "x": 2.09899,
+        "y": -62.43168,
+        "z": -0.833696
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_2_1",
+      "point": {
+        "x": 2.52046,
+        "y": -61.70739,
+        "z": -0.395783
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_2_1",
+      "point": {
+        "x": 3.78046,
+        "y": -63.80739,
+        "z": -1.081559
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_2_10",
+      "point": {
+        "x": 18.11464,
+        "y": -71.1422,
+        "z": -3.494222
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_2_10",
+      "point": {
+        "x": 19.37464,
+        "y": -72.8222,
+        "z": -3.861555
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_2_11",
+      "point": {
+        "x": 19.83622,
+        "y": -71.78765,
+        "z": -4.207363
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_2_11",
+      "point": {
+        "x": 20.67622,
+        "y": -72.62765,
+        "z": -3.385204
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_2_12",
+      "point": {
+        "x": 21.61391,
+        "y": -72.77023,
+        "z": -4.403232
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_2_12",
+      "point": {
+        "x": 22.87391,
+        "y": -74.45023,
+        "z": -4.246547
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_2_13",
+      "point": {
+        "x": 23.33017,
+        "y": -73.68223,
+        "z": -4.813509
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_2_13",
+      "point": {
+        "x": 24.17017,
+        "y": -74.52223,
+        "z": -5.004617
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_2_2",
+      "point": {
+        "x": 4.66851,
+        "y": -64.08741,
+        "z": -0.592193
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_2_2",
+      "point": {
+        "x": 5.50851,
+        "y": -64.92741,
+        "z": -1.530448
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_2_3",
+      "point": {
+        "x": 6.00523,
+        "y": -65.01364,
+        "z": -1.57575
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_2_3",
+      "point": {
+        "x": 6.84523,
+        "y": -64.17364,
+        "z": -0.898916
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_2_4",
+      "point": {
+        "x": 7.74517,
+        "y": -65.1704,
+        "z": -2.000386
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_2_4",
+      "point": {
+        "x": 9.00517,
+        "y": -66.4304,
+        "z": -1.703343
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_2_5",
+      "point": {
+        "x": 9.54414,
+        "y": -66.50956,
+        "z": -2.19778
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_2_5",
+      "point": {
+        "x": 10.38414,
+        "y": -66.50956,
+        "z": -2.160129
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_2_6",
+      "point": {
+        "x": 11.18046,
+        "y": -66.76919,
+        "z": -1.968683
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_2_6",
+      "point": {
+        "x": 12.44046,
+        "y": -68.02919,
+        "z": -2.466906
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_2_7",
+      "point": {
+        "x": 12.87553,
+        "y": -68.1615,
+        "z": -3.049302
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_2_7",
+      "point": {
+        "x": 14.13553,
+        "y": -69.4215,
+        "z": -2.997849
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_2_8",
+      "point": {
+        "x": 14.63724,
+        "y": -69.21643,
+        "z": -2.849274
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_2_8",
+      "point": {
+        "x": 15.89724,
+        "y": -70.47643,
+        "z": -2.876106
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_2_9",
+      "point": {
+        "x": 16.41422,
+        "y": -70.20519,
+        "z": -3.477599
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_2_9",
+      "point": {
+        "x": 17.67422,
+        "y": -71.46519,
+        "z": -3.578505
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_3_0",
+      "point": {
+        "x": 1.82483,
+        "y": -60.15283,
+        "z": 0.026907
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_3_0",
+      "point": {
+        "x": 3.08483,
+        "y": -60.99283,
+        "z": -0.671762
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_3_1",
+      "point": {
+        "x": 3.53921,
+        "y": -60.43038,
+        "z": -1.083359
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_3_1",
+      "point": {
+        "x": 4.79921,
+        "y": -62.11038,
+        "z": -0.366471
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_3_10",
+      "point": {
+        "x": 19.14501,
+        "y": -69.36139,
+        "z": -3.845571
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_3_10",
+      "point": {
+        "x": 19.98501,
+        "y": -69.36139,
+        "z": -3.818708
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_3_11",
+      "point": {
+        "x": 20.86853,
+        "y": -70.40207,
+        "z": -4.142948
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_3_11",
+      "point": {
+        "x": 22.12853,
+        "y": -72.08207,
+        "z": -4.209888
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_3_12",
+      "point": {
+        "x": 22.62464,
+        "y": -70.92508,
+        "z": -4.111445
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_3_12",
+      "point": {
+        "x": 23.46464,
+        "y": -71.34508,
+        "z": -3.734027
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_3_13",
+      "point": {
+        "x": 24.30152,
+        "y": -72.47725,
+        "z": -4.902025
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_3_13",
+      "point": {
+        "x": 25.56152,
+        "y": -73.31725,
+        "z": -4.004739
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_3_2",
+      "point": {
+        "x": 5.27567,
+        "y": -61.40125,
+        "z": -1.389037
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_3_2",
+      "point": {
+        "x": 6.53567,
+        "y": -62.66125,
+        "z": -1.342841
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_3_3",
+      "point": {
+        "x": 6.98452,
+        "y": -62.43356,
+        "z": -1.701689
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_3_3",
+      "point": {
+        "x": 8.24452,
+        "y": -64.11356,
+        "z": -1.927526
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_3_4",
+      "point": {
+        "x": 8.72648,
+        "y": -63.40019,
+        "z": -2.039014
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_3_4",
+      "point": {
+        "x": 9.56648,
+        "y": -63.40019,
+        "z": -1.96613
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_3_5",
+      "point": {
+        "x": 10.48847,
+        "y": -64.44206,
+        "z": -2.260967
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_3_5",
+      "point": {
+        "x": 11.74847,
+        "y": -65.70206,
+        "z": -2.148807
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_3_6",
+      "point": {
+        "x": 12.18566,
+        "y": -65.39676,
+        "z": -2.642512
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_3_6",
+      "point": {
+        "x": 13.02566,
+        "y": -64.97676,
+        "z": -2.253199
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_3_7",
+      "point": {
+        "x": 13.89851,
+        "y": -66.03198,
+        "z": -2.611192
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_3_7",
+      "point": {
+        "x": 14.73851,
+        "y": -66.45198,
+        "z": -2.877534
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_3_8",
+      "point": {
+        "x": 16.0217,
+        "y": -68.29698,
+        "z": -3.390907
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_3_8",
+      "point": {
+        "x": 16.8617,
+        "y": -68.71698,
+        "z": -3.144104
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_3_9",
+      "point": {
+        "x": 17.45732,
+        "y": -68.40842,
+        "z": -3.431281
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_3_9",
+      "point": {
+        "x": 18.29732,
+        "y": -68.82842,
+        "z": -3.53868
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_4_0",
+      "point": {
+        "x": 2.81119,
+        "y": -57.63918,
+        "z": -0.808946
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_4_0",
+      "point": {
+        "x": 4.07119,
+        "y": -58.47918,
+        "z": 0.007834
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_4_1",
+      "point": {
+        "x": 4.53223,
+        "y": -59.12247,
+        "z": -0.905976
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_4_1",
+      "point": {
+        "x": 5.79223,
+        "y": -60.38247,
+        "z": -0.73478
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_4_10",
+      "point": {
+        "x": 20.12805,
+        "y": -67.7111,
+        "z": -3.810712
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_4_10",
+      "point": {
+        "x": 20.96805,
+        "y": -67.2911,
+        "z": -3.178358
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_4_11",
+      "point": {
+        "x": 21.83388,
+        "y": -69.18223,
+        "z": -4.221821
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_4_11",
+      "point": {
+        "x": 23.09388,
+        "y": -70.02223,
+        "z": -3.395702
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_4_12",
+      "point": {
+        "x": 23.55531,
+        "y": -70.0619,
+        "z": -3.731235
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_4_12",
+      "point": {
+        "x": 24.39531,
+        "y": -70.4819,
+        "z": -4.316737
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_4_13",
+      "point": {
+        "x": 25.29486,
+        "y": -70.68072,
+        "z": -4.599931
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_4_13",
+      "point": {
+        "x": 26.55486,
+        "y": -71.94072,
+        "z": -4.721384
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_4_2",
+      "point": {
+        "x": 6.22485,
+        "y": -59.70722,
+        "z": -1.473006
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_4_2",
+      "point": {
+        "x": 7.48485,
+        "y": -60.96722,
+        "z": -1.219421
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_4_3",
+      "point": {
+        "x": 8.34619,
+        "y": -61.52977,
+        "z": -1.864088
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_4_3",
+      "point": {
+        "x": 9.18619,
+        "y": -61.52977,
+        "z": -0.970625
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_4_4",
+      "point": {
+        "x": 9.77383,
+        "y": -62.13381,
+        "z": -1.216351
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_4_4",
+      "point": {
+        "x": 10.61383,
+        "y": -61.71381,
+        "z": -1.236073
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_4_5",
+      "point": {
+        "x": 11.40823,
+        "y": -62.63898,
+        "z": -2.468013
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_4_5",
+      "point": {
+        "x": 12.66823,
+        "y": -63.89898,
+        "z": -2.451709
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_4_6",
+      "point": {
+        "x": 13.12769,
+        "y": -63.64371,
+        "z": -1.834673
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_4_6",
+      "point": {
+        "x": 13.96769,
+        "y": -63.22371,
+        "z": -2.445521
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_4_7",
+      "point": {
+        "x": 14.91798,
+        "y": -64.31405,
+        "z": -2.959023
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_4_7",
+      "point": {
+        "x": 16.17798,
+        "y": -65.99405,
+        "z": -2.960633
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_4_8",
+      "point": {
+        "x": 17.03563,
+        "y": -67.45077,
+        "z": -2.997116
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_4_8",
+      "point": {
+        "x": 17.87563,
+        "y": -67.03077,
+        "z": -3.242134
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_4_9",
+      "point": {
+        "x": 18.39056,
+        "y": -66.1996,
+        "z": -3.499632
+      }
+    },
+    {
+      "name": "CollisionSource_Gravel_4_9",
+      "point": {
+        "x": 19.23056,
+        "y": -66.6196,
+        "z": -2.762129
+      }
+    },
+    {
+      "name": "CollisionSource_MountainRoad_Main",
+      "point": {
+        "x": -32.91209,
+        "y": 7.13023,
+        "z": 24.09568
+      }
+    },
+    {
+      "name": "CollisionSource_MountainRoad_Main",
+      "point": {
+        "x": -19.11209,
+        "y": 7.13023,
+        "z": 24.096756
+      }
+    },
+    {
+      "name": "CollisionSource_MountainRoad_Main",
+      "point": {
+        "x": -5.31209,
+        "y": 7.13023,
+        "z": 24.097206
+      }
+    },
+    {
+      "name": "CollisionSource_MountainRoad_Main",
+      "point": {
+        "x": 8.48791,
+        "y": 9.43023,
+        "z": 23.891693
+      }
+    },
+    {
+      "name": "CollisionSource_MountainRoad_Main",
+      "point": {
+        "x": 22.28791,
+        "y": 9.43023,
+        "z": 23.891945
+      }
+    },
+    {
+      "name": "CollisionSource_MountainRoad_Main",
+      "point": {
+        "x": 37.23791,
+        "y": 1.38023,
+        "z": 24.096664
+      }
+    },
+    {
+      "name": "CollisionSource_MountainRoad_Main",
+      "point": {
+        "x": 51.03791,
+        "y": 2.53023,
+        "z": 24.097755
+      }
+    },
+    {
+      "name": "CollisionSource_MountainRoad_Main",
+      "point": {
+        "x": 63.68791,
+        "y": 10.58023,
+        "z": 23.019913
+      }
+    },
+    {
+      "name": "CollisionSource_MountainRoad_Main",
+      "point": {
+        "x": 78.63791,
+        "y": 0.23023,
+        "z": 24.095291
+      }
+    },
+    {
+      "name": "CollisionSource_Mountainside",
+      "point": {
+        "x": -31.54046,
+        "y": 12.28959,
+        "z": 26.559624
+      }
+    },
+    {
+      "name": "CollisionSource_Mountainside",
+      "point": {
+        "x": -16.59046,
+        "y": 16.88959,
+        "z": 34.022026
+      }
+    },
+    {
+      "name": "CollisionSource_Mountainside",
+      "point": {
+        "x": -6.24046,
+        "y": 16.88959,
+        "z": 32.994308
+      }
+    },
+    {
+      "name": "CollisionSource_Mountainside",
+      "point": {
+        "x": 7.55954,
+        "y": 34.13959,
+        "z": 54.857101
+      }
+    },
+    {
+      "name": "CollisionSource_Mountainside",
+      "point": {
+        "x": 21.35954,
+        "y": 27.23959,
+        "z": 42.363251
+      }
+    },
+    {
+      "name": "CollisionSource_Mountainside",
+      "point": {
+        "x": 37.45954,
+        "y": 14.58959,
+        "z": 28.438408
+      }
+    },
+    {
+      "name": "CollisionSource_Mountainside",
+      "point": {
+        "x": 52.40954,
+        "y": 21.48959,
+        "z": 40.784889
+      }
+    },
+    {
+      "name": "CollisionSource_Mountainside",
+      "point": {
+        "x": 62.75954,
+        "y": 23.78959,
+        "z": 44.605888
+      }
+    },
+    {
+      "name": "CollisionSource_Mountainside",
+      "point": {
+        "x": 78.85954,
+        "y": 14.58959,
+        "z": 30.251274
+      }
+    },
+    {
+      "name": "CollisionSource_Path_1_4_a",
+      "point": {
+        "x": 12.74238,
+        "y": -0.59841,
+        "z": 7.306007
+      }
+    },
+    {
+      "name": "CollisionSource_Path_1_4_a",
+      "point": {
+        "x": 15.04238,
+        "y": -0.59841,
+        "z": 8.158951
+      }
+    },
+    {
+      "name": "CollisionSource_Path_1_4_a",
+      "point": {
+        "x": 17.34238,
+        "y": -2.89841,
+        "z": 9.084724
+      }
+    },
+    {
+      "name": "CollisionSource_Path_1_4_a",
+      "point": {
+        "x": 19.64238,
+        "y": -5.19841,
+        "z": 9.86882
+      }
+    },
+    {
+      "name": "CollisionSource_Path_1_4_a",
+      "point": {
+        "x": 20.79238,
+        "y": -1.74841,
+        "z": 10.353996
+      }
+    },
+    {
+      "name": "CollisionSource_Path_1_4_a",
+      "point": {
+        "x": 23.09238,
+        "y": -4.04841,
+        "z": 11.207268
+      }
+    },
+    {
+      "name": "CollisionSource_Path_1_4_a",
+      "point": {
+        "x": 24.24238,
+        "y": -1.74841,
+        "z": 11.612549
+      }
+    },
+    {
+      "name": "CollisionSource_Path_1_4_a",
+      "point": {
+        "x": 26.54238,
+        "y": -4.04841,
+        "z": 12.452286
+      }
+    },
+    {
+      "name": "CollisionSource_Path_1_4_a",
+      "point": {
+        "x": 28.84238,
+        "y": -5.19841,
+        "z": 13.248802
+      }
+    },
+    {
+      "name": "CollisionSource_Path_1_4_b",
+      "point": {
+        "x": 9.84028,
+        "y": -13.98731,
+        "z": 2.247993
+      }
+    },
+    {
+      "name": "CollisionSource_Path_1_4_b",
+      "point": {
+        "x": 9.84028,
+        "y": -7.08731,
+        "z": 5.264725
+      }
+    },
+    {
+      "name": "CollisionSource_Path_1_4_b",
+      "point": {
+        "x": 10.99028,
+        "y": -13.98731,
+        "z": 2.300766
+      }
+    },
+    {
+      "name": "CollisionSource_Path_1_4_b",
+      "point": {
+        "x": 10.99028,
+        "y": -7.08731,
+        "z": 5.310242
+      }
+    },
+    {
+      "name": "CollisionSource_Path_1_4_b",
+      "point": {
+        "x": 12.14028,
+        "y": -13.98731,
+        "z": 2.314857
+      }
+    },
+    {
+      "name": "CollisionSource_Path_1_4_b",
+      "point": {
+        "x": 12.14028,
+        "y": -7.08731,
+        "z": 5.322845
+      }
+    },
+    {
+      "name": "CollisionSource_Path_1_4_b",
+      "point": {
+        "x": 13.29028,
+        "y": -12.83731,
+        "z": 2.800079
+      }
+    },
+    {
+      "name": "CollisionSource_Path_1_4_b",
+      "point": {
+        "x": 13.29028,
+        "y": -5.93731,
+        "z": 5.794014
+      }
+    },
+    {
+      "name": "CollisionSource_Path_1_4_b",
+      "point": {
+        "x": 14.44028,
+        "y": -8.23731,
+        "z": 4.74633
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_1",
+      "point": {
+        "x": 4.20601,
+        "y": -30.53904,
+        "z": -8e-06
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_1",
+      "point": {
+        "x": 6.50601,
+        "y": -22.48904,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_1",
+      "point": {
+        "x": 9.95601,
+        "y": -38.58904,
+        "z": 1.5e-05
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_1",
+      "point": {
+        "x": 12.25601,
+        "y": -35.13904,
+        "z": 8e-06
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_1",
+      "point": {
+        "x": 14.55601,
+        "y": -38.58904,
+        "z": 8e-06
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_1",
+      "point": {
+        "x": 16.85601,
+        "y": -43.18904,
+        "z": 8e-06
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_1",
+      "point": {
+        "x": 18.00601,
+        "y": -19.03904,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_1",
+      "point": {
+        "x": 21.45601,
+        "y": -40.88904,
+        "z": -8e-06
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_1",
+      "point": {
+        "x": 23.75601,
+        "y": -23.63904,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_2",
+      "point": {
+        "x": -19.10987,
+        "y": -54.90954,
+        "z": 1.5e-05
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_2",
+      "point": {
+        "x": -15.65987,
+        "y": -60.65954,
+        "z": -8e-06
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_2",
+      "point": {
+        "x": -13.35987,
+        "y": -57.20954,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_2",
+      "point": {
+        "x": -11.05987,
+        "y": -56.05954,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_2",
+      "point": {
+        "x": -8.75987,
+        "y": -60.65954,
+        "z": 8e-06
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_2",
+      "point": {
+        "x": -7.60987,
+        "y": -45.70954,
+        "z": 8e-06
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_2",
+      "point": {
+        "x": -5.30987,
+        "y": -46.85954,
+        "z": -8e-06
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_2",
+      "point": {
+        "x": -3.00987,
+        "y": -50.30954,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_2",
+      "point": {
+        "x": 0.44013,
+        "y": -61.80954,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_3",
+      "point": {
+        "x": 26.43937,
+        "y": -90.17775,
+        "z": -4.000008
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_3",
+      "point": {
+        "x": 29.88937,
+        "y": -92.47775,
+        "z": -4.0
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_3",
+      "point": {
+        "x": 32.18937,
+        "y": -80.97775,
+        "z": -4.000008
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_3",
+      "point": {
+        "x": 34.48937,
+        "y": -68.32775,
+        "z": -3.999985
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_3",
+      "point": {
+        "x": 37.93937,
+        "y": -90.17775,
+        "z": -4.0
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_3",
+      "point": {
+        "x": 40.23937,
+        "y": -86.72775,
+        "z": -3.999992
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_3",
+      "point": {
+        "x": 42.53937,
+        "y": -80.97775,
+        "z": -3.999992
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_3",
+      "point": {
+        "x": 45.98937,
+        "y": -93.62775,
+        "z": -4.000008
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_3",
+      "point": {
+        "x": 48.28937,
+        "y": -76.37775,
+        "z": -3.999992
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_4",
+      "point": {
+        "x": 32.34127,
+        "y": -7.05255,
+        "z": 14.0
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_4",
+      "point": {
+        "x": 35.79127,
+        "y": -9.35255,
+        "z": 14.0
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_4",
+      "point": {
+        "x": 39.24127,
+        "y": -19.70255,
+        "z": 14.0
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_4",
+      "point": {
+        "x": 41.54127,
+        "y": -8.20255,
+        "z": 14.0
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_4",
+      "point": {
+        "x": 43.84127,
+        "y": -2.45255,
+        "z": 14.0
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_4",
+      "point": {
+        "x": 46.14127,
+        "y": 3.29745,
+        "z": 14.0
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_4",
+      "point": {
+        "x": 49.59127,
+        "y": -23.15255,
+        "z": 14.000008
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_4",
+      "point": {
+        "x": 51.89127,
+        "y": -9.35255,
+        "z": 14.0
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_4",
+      "point": {
+        "x": 55.34127,
+        "y": -9.35255,
+        "z": 14.000015
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_5",
+      "point": {
+        "x": -38.05201,
+        "y": -9.15388,
+        "z": 6.000008
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_5",
+      "point": {
+        "x": -34.60201,
+        "y": -14.90388,
+        "z": 6.0
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_5",
+      "point": {
+        "x": -32.30201,
+        "y": -12.60388,
+        "z": 6.0
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_5",
+      "point": {
+        "x": -30.00201,
+        "y": -14.90388,
+        "z": 5.999992
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_5",
+      "point": {
+        "x": -27.70201,
+        "y": -10.30388,
+        "z": 5.999992
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_5",
+      "point": {
+        "x": -25.40201,
+        "y": -11.45388,
+        "z": 5.999992
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_5",
+      "point": {
+        "x": -23.10201,
+        "y": -10.30388,
+        "z": 6.0
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_5",
+      "point": {
+        "x": -20.80201,
+        "y": -4.55388,
+        "z": 6.000015
+      }
+    },
+    {
+      "name": "CollisionSource_Platform_5",
+      "point": {
+        "x": -17.35201,
+        "y": -12.60388,
+        "z": 6.0
+      }
+    },
+    {
+      "name": "CollisionSource_StoneSpan",
+      "point": {
+        "x": -0.51506,
+        "y": -49.45312,
+        "z": 0.020035
+      }
+    },
+    {
+      "name": "CollisionSource_StoneSpan",
+      "point": {
+        "x": -0.51506,
+        "y": -43.70312,
+        "z": 0.05426
+      }
+    },
+    {
+      "name": "CollisionSource_StoneSpan",
+      "point": {
+        "x": 0.63494,
+        "y": -43.70312,
+        "z": 0.112938
+      }
+    },
+    {
+      "name": "CollisionSource_StoneSpan",
+      "point": {
+        "x": 1.78494,
+        "y": -44.85312,
+        "z": 0.122032
+      }
+    },
+    {
+      "name": "CollisionSource_StoneSpan",
+      "point": {
+        "x": 2.93494,
+        "y": -44.85312,
+        "z": 0.073418
+      }
+    },
+    {
+      "name": "CollisionSource_StoneSpan",
+      "point": {
+        "x": 2.93494,
+        "y": -40.25312,
+        "z": 0.062019
+      }
+    },
+    {
+      "name": "CollisionSource_StoneSpan",
+      "point": {
+        "x": 4.08494,
+        "y": -41.40312,
+        "z": 0.122887
+      }
+    },
+    {
+      "name": "CollisionSource_StoneSpan",
+      "point": {
+        "x": 5.23494,
+        "y": -40.25312,
+        "z": 0.099167
+      }
+    },
+    {
+      "name": "CollisionSource_StoneSpan",
+      "point": {
+        "x": 6.38494,
+        "y": -40.25312,
+        "z": 0.07682
+      }
+    },
+    {
+      "name": "CollisionSource_StoneSpan_1_5",
+      "point": {
+        "x": -16.03999,
+        "y": -11.88694,
+        "z": 5.805634
+      }
+    },
+    {
+      "name": "CollisionSource_StoneSpan_1_5",
+      "point": {
+        "x": -13.73999,
+        "y": -15.33694,
+        "z": 4.968254
+      }
+    },
+    {
+      "name": "CollisionSource_StoneSpan_1_5",
+      "point": {
+        "x": -11.43999,
+        "y": -18.78694,
+        "z": 4.0578
+      }
+    },
+    {
+      "name": "CollisionSource_StoneSpan_1_5",
+      "point": {
+        "x": -9.13999,
+        "y": -21.08694,
+        "z": 3.215431
+      }
+    },
+    {
+      "name": "CollisionSource_StoneSpan_1_5",
+      "point": {
+        "x": -6.83999,
+        "y": -22.23694,
+        "z": 2.583244
+      }
+    },
+    {
+      "name": "CollisionSource_StoneSpan_1_5",
+      "point": {
+        "x": -5.68999,
+        "y": -18.78694,
+        "z": 2.77861
+      }
+    },
+    {
+      "name": "CollisionSource_StoneSpan_1_5",
+      "point": {
+        "x": -3.38999,
+        "y": -21.08694,
+        "z": 2.032349
+      }
+    },
+    {
+      "name": "CollisionSource_StoneSpan_1_5",
+      "point": {
+        "x": -1.08999,
+        "y": -23.38694,
+        "z": 1.236542
+      }
+    },
+    {
+      "name": "CollisionSource_StoneSpan_1_5",
+      "point": {
+        "x": 1.21001,
+        "y": -23.38694,
+        "z": 0.709129
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_1",
+      "point": {
+        "x": 25.777524948120117,
+        "y": -37.16629409790039,
+        "z": 0.03088771179318428
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_1",
+      "point": {
+        "x": 28.60695457458496,
+        "y": -34.843605041503906,
+        "z": 0.08350217342376709
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_1",
+      "point": {
+        "x": 27.92739486694336,
+        "y": -32.52166748046875,
+        "z": 0.050684310495853424
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_1",
+      "point": {
+        "x": 28.31281089782715,
+        "y": -29.8996639251709,
+        "z": 0.05646928399801254
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_1",
+      "point": {
+        "x": 27.61481285095215,
+        "y": -26.79611587524414,
+        "z": 0.04102959856390953
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_1",
+      "point": {
+        "x": 26.0189266204834,
+        "y": -25.20604705810547,
+        "z": 0.011179092340171337
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_1",
+      "point": {
+        "x": 26.844554901123047,
+        "y": -37.690086364746094,
+        "z": 0.11250799149274826
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_1",
+      "point": {
+        "x": 31.818801879882812,
+        "y": -35.66085433959961,
+        "z": 0.3152029514312744
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_1",
+      "point": {
+        "x": 32.014007568359375,
+        "y": -32.984375,
+        "z": 0.27427780628204346
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_1",
+      "point": {
+        "x": 30.5538387298584,
+        "y": -29.7395076751709,
+        "z": 0.22178582847118378
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_1",
+      "point": {
+        "x": 29.135814666748047,
+        "y": -26.340909957885742,
+        "z": 0.16338571906089783
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_1",
+      "point": {
+        "x": 26.834430694580078,
+        "y": -24.82404327392578,
+        "z": 0.0659668892621994
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_1",
+      "point": {
+        "x": 27.92409896850586,
+        "y": -38.221099853515625,
+        "z": 0.2056930512189865
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_1",
+      "point": {
+        "x": 35.083892822265625,
+        "y": -36.49452590942383,
+        "z": 0.5935574769973755
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_1",
+      "point": {
+        "x": 36.26853561401367,
+        "y": -33.46943664550781,
+        "z": 0.6417456269264221
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_1",
+      "point": {
+        "x": 32.842369079589844,
+        "y": -29.57757568359375,
+        "z": 0.43066883087158203
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_1",
+      "point": {
+        "x": 30.691307067871094,
+        "y": -25.876461029052734,
+        "z": 0.32051676511764526
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_1",
+      "point": {
+        "x": 27.68623924255371,
+        "y": -24.425914764404297,
+        "z": 0.16010957956314087
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_2",
+      "point": {
+        "x": -22.427040100097656,
+        "y": -58.6270866394043,
+        "z": -0.06258096545934677
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_2",
+      "point": {
+        "x": -18.865571975708008,
+        "y": -63.170528411865234,
+        "z": -0.035913437604904175
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_2",
+      "point": {
+        "x": -14.971275329589844,
+        "y": -66.15060424804688,
+        "z": -0.04543613642454147
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_2",
+      "point": {
+        "x": -15.693485260009766,
+        "y": -45.61289596557617,
+        "z": -0.016744304448366165
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_2",
+      "point": {
+        "x": -19.001638412475586,
+        "y": -49.561092376708984,
+        "z": -0.02390100806951523
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_2",
+      "point": {
+        "x": -22.899330139160156,
+        "y": -53.59208297729492,
+        "z": -0.0581333264708519
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_2",
+      "point": {
+        "x": -26.517086029052734,
+        "y": -59.63053512573242,
+        "z": -0.3413839042186737
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_2",
+      "point": {
+        "x": -20.516372680664062,
+        "y": -64.58963012695312,
+        "z": -0.19542038440704346
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_2",
+      "point": {
+        "x": -15.531726837158203,
+        "y": -67.34751892089844,
+        "z": -0.17768216133117676
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_2",
+      "point": {
+        "x": -16.273365020751953,
+        "y": -44.669639587402344,
+        "z": -0.07610338926315308
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_2",
+      "point": {
+        "x": -20.612186431884766,
+        "y": -48.500274658203125,
+        "z": -0.12725739181041718
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_2",
+      "point": {
+        "x": -24.920347213745117,
+        "y": -53.3064079284668,
+        "z": -0.22113192081451416
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_2",
+      "point": {
+        "x": -30.777496337890625,
+        "y": -60.67206954956055,
+        "z": -0.8016308546066284
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_2",
+      "point": {
+        "x": -22.23653221130371,
+        "y": -66.06593322753906,
+        "z": -0.4583700895309448
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_2",
+      "point": {
+        "x": -16.104625701904297,
+        "y": -68.568603515625,
+        "z": -0.3439093232154846
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_2",
+      "point": {
+        "x": -16.871883392333984,
+        "y": -43.69553756713867,
+        "z": -0.16278347373008728
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_2",
+      "point": {
+        "x": -22.28712272644043,
+        "y": -47.395172119140625,
+        "z": -0.2955588102340698
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_2",
+      "point": {
+        "x": -26.976848602294922,
+        "y": -53.0139274597168,
+        "z": -0.41896581649780273
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_3",
+      "point": {
+        "x": 26.821453094482422,
+        "y": -92.3714828491211,
+        "z": -4.020950794219971
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_3",
+      "point": {
+        "x": 47.263938903808594,
+        "y": -94.99363708496094,
+        "z": -4.0522918701171875
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_3",
+      "point": {
+        "x": 52.39924240112305,
+        "y": -90.56854248046875,
+        "z": -4.131732940673828
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_3",
+      "point": {
+        "x": 51.820831298828125,
+        "y": -84.2173080444336,
+        "z": -4.029415130615234
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_3",
+      "point": {
+        "x": 51.847103118896484,
+        "y": -78.12722778320312,
+        "z": -4.042119979858398
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_3",
+      "point": {
+        "x": 48.898895263671875,
+        "y": -73.3602294921875,
+        "z": -4.00954008102417
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_3",
+      "point": {
+        "x": 26.43141746520996,
+        "y": -92.7645263671875,
+        "z": -4.082683563232422
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_3",
+      "point": {
+        "x": 48.734214782714844,
+        "y": -96.83000946044922,
+        "z": -4.267660140991211
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_3",
+      "point": {
+        "x": 55.594146728515625,
+        "y": -92.37451171875,
+        "z": -4.521946430206299
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_3",
+      "point": {
+        "x": 53.515777587890625,
+        "y": -84.47464752197266,
+        "z": -4.162036418914795
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_3",
+      "point": {
+        "x": 53.14204406738281,
+        "y": -77.79135131835938,
+        "z": -4.16476583480835
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_3",
+      "point": {
+        "x": 49.46145248413086,
+        "y": -72.95614624023438,
+        "z": -4.053999900817871
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_3",
+      "point": {
+        "x": 26.032718658447266,
+        "y": -93.16575622558594,
+        "z": -4.161134719848633
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_3",
+      "point": {
+        "x": 50.2600212097168,
+        "y": -98.73822021484375,
+        "z": -4.6101298332214355
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_3",
+      "point": {
+        "x": 58.857173919677734,
+        "y": -94.2218017578125,
+        "z": -5.020143985748291
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_3",
+      "point": {
+        "x": 55.280723571777344,
+        "y": -84.74398040771484,
+        "z": -4.382135391235352
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_3",
+      "point": {
+        "x": 54.46358871459961,
+        "y": -77.44959259033203,
+        "z": -4.318983554840088
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_3",
+      "point": {
+        "x": 50.048187255859375,
+        "y": -72.5354232788086,
+        "z": -4.128847122192383
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_4",
+      "point": {
+        "x": 56.185970306396484,
+        "y": -17.513227462768555,
+        "z": 14.065192222595215
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_4",
+      "point": {
+        "x": 59.515602111816406,
+        "y": -14.632296562194824,
+        "z": 14.193305015563965
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_4",
+      "point": {
+        "x": 60.08671569824219,
+        "y": -11.820623397827148,
+        "z": 14.161070823669434
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_4",
+      "point": {
+        "x": 62.656978607177734,
+        "y": -8.264204025268555,
+        "z": 14.469318389892578
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_4",
+      "point": {
+        "x": 59.51231384277344,
+        "y": -4.192909240722656,
+        "z": 14.264240264892578
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_4",
+      "point": {
+        "x": 56.66394805908203,
+        "y": -2.3973007202148438,
+        "z": 14.028403282165527
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_4",
+      "point": {
+        "x": 56.879920959472656,
+        "y": -17.99765396118164,
+        "z": 14.239660263061523
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_4",
+      "point": {
+        "x": 61.983795166015625,
+        "y": -15.579180717468262,
+        "z": 14.731249809265137
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_4",
+      "point": {
+        "x": 64.17076110839844,
+        "y": -12.641813278198242,
+        "z": 14.825518608093262
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_4",
+      "point": {
+        "x": 69.377197265625,
+        "y": -8.215277671813965,
+        "z": 15.836329460144043
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_4",
+      "point": {
+        "x": 63.40008544921875,
+        "y": -3.1826953887939453,
+        "z": 15.071086883544922
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_4",
+      "point": {
+        "x": 57.84419250488281,
+        "y": -1.882447600364685,
+        "z": 14.214492797851562
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_4",
+      "point": {
+        "x": 57.58259201049805,
+        "y": -18.489154815673828,
+        "z": 14.44159984588623
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_4",
+      "point": {
+        "x": 64.49275970458984,
+        "y": -16.544456481933594,
+        "z": 15.379377365112305
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_4",
+      "point": {
+        "x": 68.41259765625,
+        "y": -13.498189926147461,
+        "z": 15.882953643798828
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_4",
+      "point": {
+        "x": 76.23617553710938,
+        "y": -8.171107292175293,
+        "z": 17.555755615234375
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_4",
+      "point": {
+        "x": 67.38202667236328,
+        "y": -2.1507458686828613,
+        "z": 16.128143310546875
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_4",
+      "point": {
+        "x": 59.08385467529297,
+        "y": -1.3431161642074585,
+        "z": 14.565890312194824
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_5",
+      "point": {
+        "x": -41.384498596191406,
+        "y": -10.270732879638672,
+        "z": 6.052244186401367
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_5",
+      "point": {
+        "x": -40.71070861816406,
+        "y": -13.234465599060059,
+        "z": 6.083566188812256
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_5",
+      "point": {
+        "x": -38.79241180419922,
+        "y": -14.920947074890137,
+        "z": 6.014766216278076
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_5",
+      "point": {
+        "x": -15.869402885437012,
+        "y": -3.073040723800659,
+        "z": 6.01913595199585
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_5",
+      "point": {
+        "x": -41.12126922607422,
+        "y": -4.783106803894043,
+        "z": 6.112983226776123
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_5",
+      "point": {
+        "x": -43.636898040771484,
+        "y": -7.700865745544434,
+        "z": 6.257616996765137
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_5",
+      "point": {
+        "x": -43.66559600830078,
+        "y": -10.528045654296875,
+        "z": 6.322807312011719
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_5",
+      "point": {
+        "x": -42.23688888549805,
+        "y": -13.787744522094727,
+        "z": 6.332467555999756
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_5",
+      "point": {
+        "x": -39.475791931152344,
+        "y": -15.303202629089355,
+        "z": 6.099504470825195
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_5",
+      "point": {
+        "x": -15.490886688232422,
+        "y": -2.921645164489746,
+        "z": 6.0825629234313965
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_5",
+      "point": {
+        "x": -44.251216888427734,
+        "y": -3.93612003326416,
+        "z": 6.5614118576049805
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_5",
+      "point": {
+        "x": -48.512969970703125,
+        "y": -7.376408576965332,
+        "z": 7.038409233093262
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_5",
+      "point": {
+        "x": -46.049827575683594,
+        "y": -10.79447078704834,
+        "z": 6.797516822814941
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_5",
+      "point": {
+        "x": -43.79728317260742,
+        "y": -14.352025985717773,
+        "z": 6.651772975921631
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_5",
+      "point": {
+        "x": -40.19190216064453,
+        "y": -15.702804565429688,
+        "z": 6.2534589767456055
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_5",
+      "point": {
+        "x": -15.101346969604492,
+        "y": -2.765913724899292,
+        "z": 6.171069145202637
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_5",
+      "point": {
+        "x": -47.49699020385742,
+        "y": -3.055266857147217,
+        "z": 7.260915279388428
+      }
+    },
+    {
+      "name": "CollisionSource_Landing_Terrace_5",
+      "point": {
+        "x": -53.50278854370117,
+        "y": -7.0408034324646,
+        "z": 8.055018424987793
+      }
+    }
+  ],
+  "slots": [
+    {
+      "marker": "Anchor_Cargo_Small_01",
+      "size": "Small",
+      "index": 0,
+      "fullKind": "Tobacco",
+      "island": 5,
+      "yaw": -17,
+      "support": "CollisionSource_Platform_5",
+      "floor": 6.000007629394531,
+      "clearance": 0.9,
+      "visual": "Case_Small_01_Tobacco"
+    },
+    {
+      "marker": "Anchor_Cargo_Small_02",
+      "size": "Small",
+      "index": 1,
+      "fullKind": "Cash",
+      "island": 3,
+      "yaw": 34,
+      "support": "CollisionSource_Platform_3",
+      "floor": -3.9999923706054688,
+      "clearance": 0.9,
+      "visual": "Case_Small_02_Cash"
+    },
+    {
+      "marker": "Anchor_Cargo_Small_03",
+      "size": "Small",
+      "index": 2,
+      "fullKind": "Tobacco",
+      "island": 2,
+      "yaw": 9,
+      "support": "CollisionSource_Platform_2",
+      "floor": -1.52587890625e-05,
+      "clearance": 0.9,
+      "visual": "Case_Small_03_Tobacco"
+    },
+    {
+      "marker": "Anchor_Cargo_Small_04",
+      "size": "Small",
+      "index": 3,
+      "fullKind": "Cash",
+      "island": 1,
+      "yaw": -31,
+      "support": "CollisionSource_Platform_1",
+      "floor": 7.62939453125e-06,
+      "clearance": 0.9,
+      "visual": "Case_Small_04_Cash"
+    },
+    {
+      "marker": "Anchor_Cargo_Small_05",
+      "size": "Small",
+      "index": 4,
+      "fullKind": "Tobacco",
+      "island": 4,
+      "yaw": 15,
+      "support": "CollisionSource_Platform_4",
+      "floor": 14.0,
+      "clearance": 0.9,
+      "visual": "Case_Small_05_Tobacco"
+    },
+    {
+      "marker": "Anchor_Cargo_Small_06",
+      "size": "Small",
+      "index": 5,
+      "fullKind": "Cash",
+      "island": 1,
+      "yaw": 55,
+      "support": "CollisionSource_Platform_1",
+      "floor": 0.0,
+      "clearance": 0.9,
+      "visual": "Case_Small_06_Cash"
+    },
+    {
+      "marker": "Anchor_Cargo_Small_07",
+      "size": "Small",
+      "index": 6,
+      "fullKind": "Tobacco",
+      "island": 2,
+      "yaw": 22,
+      "support": "CollisionSource_Platform_2",
+      "floor": 7.62939453125e-06,
+      "clearance": 0.9,
+      "visual": "Case_Small_07_Tobacco"
+    },
+    {
+      "marker": "Anchor_Cargo_Small_08",
+      "size": "Small",
+      "index": 7,
+      "fullKind": "Cash",
+      "island": 1,
+      "yaw": -8,
+      "support": "CollisionSource_Platform_1",
+      "floor": 1.52587890625e-05,
+      "clearance": 0.9,
+      "visual": "Case_Small_08_Cash"
+    },
+    {
+      "marker": "Anchor_Cargo_Small_09",
+      "size": "Small",
+      "index": 8,
+      "fullKind": "Tobacco",
+      "island": 3,
+      "yaw": -21,
+      "support": "CollisionSource_Platform_3",
+      "floor": -4.0000152587890625,
+      "clearance": 0.9,
+      "visual": "Case_Small_09_Tobacco"
+    },
+    {
+      "marker": "Anchor_Cargo_Small_10",
+      "size": "Small",
+      "index": 9,
+      "fullKind": "Cash",
+      "island": 4,
+      "yaw": 32,
+      "support": "CollisionSource_Platform_4",
+      "floor": 14.0,
+      "clearance": 0.9,
+      "visual": "Case_Small_10_Cash"
+    },
+    {
+      "marker": "Anchor_Cargo_Small_11",
+      "size": "Small",
+      "index": 10,
+      "fullKind": "Tobacco",
+      "island": 2,
+      "yaw": -48,
+      "support": "CollisionSource_Platform_2",
+      "floor": 0.0,
+      "clearance": 0.9,
+      "visual": "Case_Small_11_Tobacco"
+    },
+    {
+      "marker": "Anchor_Cargo_Small_12",
+      "size": "Small",
+      "index": 11,
+      "fullKind": "Cash",
+      "island": 5,
+      "yaw": 14,
+      "support": "CollisionSource_Platform_5",
+      "floor": 5.999992370605469,
+      "clearance": 0.9,
+      "visual": "Case_Small_12_Cash"
+    },
+    {
+      "marker": "Anchor_Cargo_Medium_01",
+      "size": "Medium",
+      "index": 0,
+      "fullKind": "Gold",
+      "island": 1,
+      "yaw": 20,
+      "support": "CollisionSource_Platform_1",
+      "floor": -7.62939453125e-06,
+      "clearance": 0.9,
+      "visual": "Case_Medium_01_Gold"
+    },
+    {
+      "marker": "Anchor_Cargo_Medium_02",
+      "size": "Medium",
+      "index": 1,
+      "fullKind": "Gold",
+      "island": 3,
+      "yaw": 12,
+      "support": "CollisionSource_Platform_3",
+      "floor": -3.9999923706054688,
+      "clearance": 0.9,
+      "visual": "Case_Medium_02_Gold"
+    },
+    {
+      "marker": "Anchor_Cargo_Medium_03",
+      "size": "Medium",
+      "index": 2,
+      "fullKind": "Gold",
+      "island": 4,
+      "yaw": 31,
+      "support": "CollisionSource_Platform_4",
+      "floor": 14.000007629394531,
+      "clearance": 0.9,
+      "visual": "Case_Medium_03_Gold"
+    },
+    {
+      "marker": "Anchor_Cargo_Medium_04",
+      "size": "Medium",
+      "index": 3,
+      "fullKind": "Gold",
+      "island": 2,
+      "yaw": -19,
+      "support": "CollisionSource_Platform_2",
+      "floor": 0.0,
+      "clearance": 0.9,
+      "visual": "Case_Medium_04_Gold"
+    },
+    {
+      "marker": "Anchor_Cargo_Medium_05",
+      "size": "Medium",
+      "index": 4,
+      "fullKind": "Gold",
+      "island": 5,
+      "yaw": -33,
+      "support": "CollisionSource_Platform_5",
+      "floor": 5.999992370605469,
+      "clearance": 0.9,
+      "visual": "Case_Medium_05_Gold"
+    },
+    {
+      "marker": "Anchor_Cargo_Medium_06",
+      "size": "Medium",
+      "index": 5,
+      "fullKind": "Gold",
+      "island": 3,
+      "yaw": 47,
+      "support": "CollisionSource_Platform_3",
+      "floor": -4.0,
+      "clearance": 0.9,
+      "visual": "Case_Medium_06_Gold"
+    },
+    {
+      "marker": "Anchor_Cargo_Large_01",
+      "size": "Large",
+      "index": 0,
+      "fullKind": "Art",
+      "island": 4,
+      "yaw": -17,
+      "support": "CollisionSource_Platform_4",
+      "floor": 14.0,
+      "clearance": 2.25,
+      "visual": "Case_Large_01_Art"
+    },
+    {
+      "marker": "Anchor_Cargo_Large_02",
+      "size": "Large",
+      "index": 1,
+      "fullKind": "Art",
+      "island": 1,
+      "yaw": 4,
+      "support": "CollisionSource_Platform_1",
+      "floor": 0.0,
+      "clearance": 2.25,
+      "visual": "Case_Large_02_Art"
+    }
+  ],
+  "markerNames": [
+    "Anchor_Cargo_Small_01",
+    "Anchor_Cargo_Small_02",
+    "Anchor_Cargo_Small_03",
+    "Anchor_Cargo_Small_04",
+    "Anchor_Cargo_Small_05",
+    "Anchor_Cargo_Small_06",
+    "Anchor_Cargo_Small_07",
+    "Anchor_Cargo_Small_08",
+    "Anchor_Cargo_Small_09",
+    "Anchor_Cargo_Small_10",
+    "Anchor_Cargo_Small_11",
+    "Anchor_Cargo_Small_12",
+    "Anchor_Cargo_Medium_01",
+    "Anchor_Cargo_Medium_02",
+    "Anchor_Cargo_Medium_03",
+    "Anchor_Cargo_Medium_04",
+    "Anchor_Cargo_Medium_05",
+    "Anchor_Cargo_Medium_06",
+    "Anchor_Cargo_Large_01",
+    "Anchor_Cargo_Large_02",
+    "Anchor_Truck_BedSeat",
+    "Anchor_Truck_CargoCenter",
+    "Anchor_Truck_LiftAnchor_FL",
+    "Anchor_Truck_LiftAnchor_FR",
+    "Anchor_Truck_LiftAnchor_RL",
+    "Anchor_Truck_LiftAnchor_RR"
+  ],
+  "markerPositions": [
+    {
+      "x": -25.0,
+      "y": -9.899999618530273,
+      "z": 6.097867488861084
+    },
+    {
+      "x": 41.79999923706055,
+      "y": -80.0999984741211,
+      "z": -3.902132272720337
+    },
+    {
+      "x": -14.800000190734863,
+      "y": -56.70000076293945,
+      "z": 0.09784474968910217
+    },
+    {
+      "x": 9.800000190734863,
+      "y": -26.5,
+      "z": 0.09786763787269592
+    },
+    {
+      "x": 37.400001525878906,
+      "y": -6.599999904632568,
+      "z": 14.097860336303711
+    },
+    {
+      "x": 21.600000381469727,
+      "y": -33.400001525878906,
+      "z": 0.09786000847816467
+    },
+    {
+      "x": -6.400000095367432,
+      "y": -52.20000076293945,
+      "z": 0.09786763787269592
+    },
+    {
+      "x": 14.100000381469727,
+      "y": -35.900001525878906,
+      "z": 0.09787526726722717
+    },
+    {
+      "x": 31.799999237060547,
+      "y": -82.69999694824219,
+      "z": -3.9021551609039307
+    },
+    {
+      "x": 49.400001525878906,
+      "y": -10.100000381469727,
+      "z": 14.097860336303711
+    },
+    {
+      "x": -8.699999809265137,
+      "y": -60.79999923706055,
+      "z": 0.09786000847816467
+    },
+    {
+      "x": -32.0,
+      "y": -12.100000381469727,
+      "z": 6.0978522300720215
+    },
+    {
+      "x": 17.700000762939453,
+      "y": -32.70000076293945,
+      "z": 0.1251523792743683
+    },
+    {
+      "x": 37.0,
+      "y": -85.19999694824219,
+      "z": -3.8748323917388916
+    },
+    {
+      "x": 37.70000076293945,
+      "y": -12.399999618530273,
+      "z": 14.125167846679688
+    },
+    {
+      "x": -10.800000190734863,
+      "y": -56.20000076293945,
+      "z": 0.12516000866889954
+    },
+    {
+      "x": -29.799999237060547,
+      "y": -7.199999809265137,
+      "z": 6.125152587890625
+    },
+    {
+      "x": 39.29999923706055,
+      "y": -77.0,
+      "z": -3.874840021133423
+    },
+    {
+      "x": 34.70000076293945,
+      "y": -10.100000381469727,
+      "z": 14.323610305786133
+    },
+    {
+      "x": 16.700000762939453,
+      "y": -26.399999618530273,
+      "z": 0.32361000776290894
+    },
+    {
+      "x": 21.49199867248535,
+      "y": 4.18769645690918,
+      "z": 25.97893714904785
+    },
+    {
+      "x": 21.49199867248535,
+      "y": 4.18769645690918,
+      "z": 26.118938446044922
+    },
+    {
+      "x": 20.16868019104004,
+      "y": 1.517335057258606,
+      "z": 27.178937911987305
+    },
+    {
+      "x": 18.573007583618164,
+      "y": 4.788945198059082,
+      "z": 27.178937911987305
+    },
+    {
+      "x": 24.410987854003906,
+      "y": 3.5864477157592773,
+      "z": 27.178937911987305
+    },
+    {
+      "x": 22.81531524658203,
+      "y": 6.858057498931885,
+      "z": 27.178937911987305
+    }
+  ]
+}
